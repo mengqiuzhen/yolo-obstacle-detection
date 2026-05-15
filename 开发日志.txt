@@ -1,0 +1,192 @@
+=== 2026-04-30 开发日志 ===
+
+【项目】基于轻量化CNN的动平台障碍物识别系统（本科毕设）
+【导师】计算机视觉方向，要求对YOLO的CNN做改动并有提升数据
+【现状】后端 FastAPI + YOLOv8 + MySQL，前端单文件 SPA
+
+======================================================================
+已完成工作
+======================================================================
+
+【P0 - 模型改进（论文核心）】
+train/ 目录新增：
+  train/models/yolov8_ghost_lite.yaml — 自定义超轻量模型
+    Baseline(3.16M) → Ghost(1.87M, ↓41%) → Ghost-Lite(0.82M, ↓74%)
+  train/train.py — 本地训练脚本
+  train/train_autodl.py — AutoDL训练脚本（80类COCO三组对比）
+  train/train_obstacle.py — 障碍物专项训练（12类 + ECA注意力）
+  train/eca_module.py — ECA高效通道注意力模块（论文创新点）
+  train/compare.py — 对比评估 + LaTeX论文表格
+  train/dataset_prepare.py — COCO障碍物类别过滤
+
+【P1 - 前端重写】
+  - 删除 templates/（4个旧Jinja2模板）
+  - 删除 app/api/routes/pages.py
+  - 重写 frontend/dist/index.html：
+    暗色主题、Canvas检测框可视化、拖拽上传、Token自动刷新、管理员后台
+
+【P2 - 后端简化】
+  删除：redis_client.py, worker.py, audit_log.py, audit路由/服务/schema
+  修改：config.py, main.py, detection.py, auth.py, users.py
+  路由从15+精简到13个，去除Redis和审计日志依赖
+  .env 和 .env.example 同步更新
+
+======================================================================
+AutoDL 训练 — 已完成
+======================================================================
+
+AutoDL环境信息：
+  - GPU: RTX 4090D, 24GB VRAM
+  - 系统盘: 30GB (overlay), 数据盘: /autodl-pub (只读, 7TB)
+  - COCO2017 在 /autodl-pub/data/COCO2017/ (zip包)
+  - Python 3.12 + PyTorch 2.3.0+cu121 + ultralytics 8.4.45
+
+======================================================================
+问题链条 1：数据准备阶段
+======================================================================
+
+问题1：COCO下载到系统盘(30G)爆满
+  → 发现服务器自带 COCO zip 包，直接本地解压
+
+问题2：解压路径出现双层目录
+  原因：zip 包内部自带 train2017/ 或 annotations/ 父目录，解压时指定 -d 目标
+        又套了一层
+  表现：images/train2017/train2017/、annotations/annotations/
+  解决：确认实际路径后，脚本中使用 annotations/annotations/instances_*.json
+
+问题3：ultralytics 反复触发重复下载
+  原因：缺少 train2017.txt / val2017.txt 图片列表文件
+  解决：手动生成图片列表文件
+
+问题4：标签文件(labels/train2017/*.txt)未生成
+  原因：COCO JSON 标注需要转换为 YOLO txt 格式
+  解决：从 COCO JSON 读取 bbox，转换为中心点坐标归一化格式
+
+======================================================================
+问题链条 2：标签格式与类别ID
+======================================================================
+
+问题5：COCO category_id 与 YOLO class index 不匹配（严重）
+  表现：标签中直接使用了 COCO 原始 category_id (1~90，非连续)
+        YOLO 要求 0-indexed 连续编号 (0~79)
+  后果：如果不修复，loss 会完全错乱
+  解决：建立 cat_ids → 0-79 映射表，转换时用映射后的索引
+  python代码：
+    cat_ids = sorted(c["id"] for c in data["categories"])
+    cat_to_idx = {cid: i for i, cid in enumerate(cat_ids)}
+    cls_idx = cat_to_idx[a["category_id"]]
+
+======================================================================
+问题链条 3：模型配置与训练脚本
+======================================================================
+
+问题6：yolov8_ghost_lite.yaml 的 nc 参数错误
+  表现：nc: 12（这是障碍物数据集类别数），但 COCO 训练需要 nc: 80
+  后果：RuntimeError: Model nc(12) != Dataset nc(80)
+  解决：改为 nc: 80（障碍物训练时由 train_obstacle.py 动态覆盖）
+
+问题7：train_autodl.py 中 coco.yaml 路径解析失败
+  原因：ultralytics 内置的 coco.yaml 使用相对路径 path: ../datasets/coco，
+        在 AutoDL 环境下无法正确解析到 /root/autodl-tmp/datasets/coco
+  解决：新增 _write_coco_yaml() 函数，动态生成 coco_autodl.yaml，
+        使用绝对路径 path: /root/autodl-tmp/datasets/coco，包含完整80类名称
+
+======================================================================
+问题链条 4：图片路径解析（最顽固的bug）
+======================================================================
+
+问题8：ultralytics 找不到图片，海量刷屏报错
+  表现：
+    train: images/train2017/000000581900.jpg: ignoring corrupt image/label:
+    [Errno 2] No such file or directory: 'images/train2017/000000581900.jpg'
+  诊断过程：
+    1. 确认图片确实存在于 /root/autodl-tmp/datasets/coco/images/train2017/
+    2. 确认标签确实存在于 /root/autodl-tmp/datasets/coco/labels/train2017/
+    3. 确认 train2017.txt 内容与文件系统一致
+    4. 确认 coco_autodl.yaml 中 path 为绝对路径
+  根因：train2017.txt 中使用相对路径 images/train2017/xxx.jpg，
+        ultralytics 8.4.45 在某些代码路径中不以 yaml path 为基准解析，
+        导致 os.path.isfile() 从当前工作目录查找，找不到文件
+  解决：train2017.txt / val2017.txt 改为使用绝对路径
+    /root/autodl-tmp/datasets/coco/images/train2017/000000000009.jpg
+    /root/autodl-tmp/datasets/coco/images/train2017/000000000025.jpg
+    ...
+
+======================================================================
+正确的 AutoDL 训练流程（已验证）
+======================================================================
+
+【前置条件】4个文件上传到 ~ 目录：
+  1. train_autodl.py   — 80类 COCO 三组对比训练（Baseline/Ghost/Ghost-Lite）
+  2. train_obstacle.py — 障碍物+ECA 专项训练（12类）
+  3. eca_module.py     — ECA 注意力模块
+  4. yolov8_ghost_lite.yaml — 自定义轻量化模型配置（nc:80）
+
+【步骤1】准备数据集（只需做一次）
+  cd /root/autodl-tmp/datasets/coco
+
+  # 如果图片未解压
+  unzip -q -o /autodl-pub/data/COCO2017/train2017.zip -d images/
+  unzip -q -o /autodl-pub/data/COCO2017/val2017.zip -d images/
+  unzip -q -o /autodl-pub/data/COCO2017/annotations_trainval2017.zip -d annotations/
+
+  # 转换标注（重要：类别ID映射 0-79）
+  python3 << 'EOF'
+  import json
+  from pathlib import Path
+  for split in ["train2017", "val2017"]:
+      ann = Path("annotations/annotations") / f"instances_{split}.json"
+      lbl = Path("labels") / split
+      lbl.mkdir(parents=True, exist_ok=True)
+      data = json.load(open(ann))
+      cat_ids = sorted(c["id"] for c in data["categories"])
+      cat_to_idx = {cid: i for i, cid in enumerate(cat_ids)}
+      imgs = {i["id"]: i for i in data["images"]}
+      by_img = {}
+      for a in data["annotations"]:
+          by_img.setdefault(a["image_id"], []).append(a)
+      n = 0
+      for iid, anns in by_img.items():
+          info = imgs.get(iid)
+          if not info: continue
+          w, h = info["width"], info["height"]
+          lines = []
+          for a in anns:
+              bb = a["bbox"]
+              xc = (bb[0]+bb[2]/2)/w
+              yc = (bb[1]+bb[3]/2)/h
+              cls_idx = cat_to_idx[a["category_id"]]
+              lines.append(f"{cls_idx} {xc:.6f} {yc:.6f} {bb[2]/w:.6f} {bb[3]/h:.6f}")
+          stem = Path(info["file_name"]).stem
+          (lbl / f"{stem}.txt").write_text("\n".join(lines))
+          n += 1
+      print(f"{split}: {n} labels, {len(cat_ids)} classes")
+  EOF
+
+  # 验证
+  find labels/train2017 -name "*.txt" | wc -l   # 应 ~117266
+  find labels/val2017 -name "*.txt" | wc -l     # 应 ~4952
+
+【步骤2】运行80类 COCO 对比训练
+  cd ~
+  python train_autodl.py
+  # 或只训练某个变体：
+  # python train_autodl.py --model ghost_lite
+
+【步骤3】运行障碍物专项训练（12类 + ECA）
+  cd ~
+  python train_obstacle.py
+
+===============================================Epoch 1/100 ── 252/2011 val ── 1718/3668 13.7G 9.9s/it
+【训练结果输出】
+  权重保存在: /root/autodl-tmp/yolo_training/
+  ├── baseline/weights/best.pt
+  ├── ghost/weights/best.pt
+  └── ghost_lite/weights/best.pt
+
+======================================================================
+本地环境
+======================================================================
+  - 启动：uvicorn app.main:app（需 MySQL）
+  - 训练脚本在 train/ 目录下
+  - 前端在 frontend/dist/index.html

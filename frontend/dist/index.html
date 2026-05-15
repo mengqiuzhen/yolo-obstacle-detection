@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>动平台障碍物识别系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #090d15;
+  --surface: #111720;
+  --surface2: #171d28;
+  --border: #1d2432;
+  --border-light: #252d3b;
+  --text: #e5e9f0;
+  --text2: #8b94a3;
+  --text3: #555d6b;
+  --accent: #5b9cf5;
+  --accent-hover: #4a8ae6;
+  --accent-bg: rgba(91,156,245,0.08);
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --content-w: 860px;
+  --font-mono: 'DM Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.hidden { display: none !important; }
+
+/* ---- Auth ---- */
+.auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 44px 40px; width: 400px; max-width: 100%; }
+.auth-card h2 { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 400; margin-bottom: 6px; letter-spacing: 0.02em; }
+.auth-card .subtitle { color: var(--text2); font-size: 0.88rem; margin-bottom: 30px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text3); margin-bottom: 5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.form-input { width: 100%; padding: 10px 14px; border-radius: var(--radius); background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem; outline: none; transition: 0.2s var(--ease); }
+.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border: none; border-radius: var(--radius); font-size: 0.86rem; font-weight: 500; cursor: pointer; transition: 0.2s var(--ease); white-space: nowrap; font-family: inherit; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--text3); color: var(--text); }
+.btn-ghost { background: transparent; color: var(--text2); padding: 8px 12px; }
+.btn-ghost:hover { color: var(--text); background: var(--surface2); }
+.btn-danger { background: transparent; border: 1px solid rgba(248,113,113,0.2); color: var(--red); font-size: 0.76rem; padding: 4px 10px; border-radius: var(--radius); }
+.btn-danger:hover { background: rgba(248,113,113,0.08); }
+.btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+.link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.86rem; }
+.link-btn:hover { text-decoration: underline; }
+
+.msg { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius); font-size: 0.82rem; }
+.msg-error { background: rgba(248,113,113,0.06); color: var(--red); border: 1px solid rgba(248,113,113,0.12); }
+.msg-success { background: rgba(52,211,153,0.05); color: var(--green); border: 1px solid rgba(52,211,153,0.1); }
+
+/* ---- Top Bar ---- */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 100; }
+.topbar .brand { font-family: var(--font-mono); font-weight: 400; font-size: 0.88rem; letter-spacing: 0.03em; }
+.topbar .brand b { font-weight: 500; color: var(--accent); }
+.topbar .user-area { display: flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--text2); }
+.role-badge { padding: 2px 10px; border-radius: 10px; font-size: 0.7rem; font-weight: 500; font-family: var(--font-mono); }
+.role-admin { background: var(--accent-bg); color: var(--accent); }
+.role-user { background: rgba(139,148,163,0.06); color: var(--text2); }
+
+/* ---- Tab Nav ---- */
+.tab-nav { max-width: var(--content-w); margin: 0 auto; display: flex; gap: 0; padding: 20px 20px 0; border-bottom: 1px solid var(--border); }
+.tab-btn { padding: 10px 24px; font-size: 0.85rem; font-weight: 500; background: none; border: none; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: 0.2s var(--ease); font-family: inherit; }
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ---- Page Content ---- */
+.page-content { max-width: var(--content-w); margin: 0 auto; padding: 28px 20px 60px; }
+.page { animation: pageIn 0.3s var(--ease); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---- Model Selector ---- */
+.model-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.model-bar label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; }
+.model-select { padding: 8px 12px; border-radius: var(--radius); background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-size: 0.85rem; outline: none; cursor: pointer; min-width: 220px; font-family: inherit; }
+.model-select:focus { border-color: var(--accent); }
+.model-info-tip { font-size: 0.72rem; color: var(--text3); font-family: var(--font-mono); }
+
+/* ---- Upload Zone ---- */
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius-lg); padding: 48px 24px; text-align: center; cursor: pointer; transition: 0.2s var(--ease); margin-bottom: 16px; }
+.upload-zone:hover { border-color: var(--accent); background: rgba(91,156,245,0.02); }
+.upload-zone .upload-icon { font-size: 2.6rem; margin-bottom: 10px; opacity: 0.3; }
+.upload-zone .upload-text { font-size: 0.92rem; color: var(--text2); }
+.upload-zone .upload-hint { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text3); margin-top: 6px; letter-spacing: 0.03em; }
+
+.upload-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+
+/* Preview grid for batch */
+.preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.preview-card { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); aspect-ratio: 1; background: #000; }
+.preview-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-card .idx { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); color: #fff; font-size: 0.64rem; padding: 1px 6px; border-radius: 3px; font-family: var(--font-mono); }
+.preview-card .remove-btn { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; border: none; cursor: pointer; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
+.preview-card .remove-btn:hover { background: rgba(248,113,113,0.8); }
+
+.single-preview { position: relative; margin-bottom: 16px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.single-preview img { width: 100%; max-height: 300px; object-fit: contain; background: #000; display: block; }
+.single-preview .clear-btn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; }
+.single-preview .clear-btn:hover { background: rgba(248,113,113,0.7); }
+
+/* ---- Batch Progress ---- */
+.batch-progress { margin: 14px 0; }
+.batch-progress .bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.batch-progress .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s var(--ease); }
+.batch-progress .bar-text { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); margin-top: 4px; }
+
+/* ---- Result ---- */
+.result-block { margin-top: 24px; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.comparison .comp-panel { border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+.comparison .comp-label { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text3); padding: 7px 12px; background: var(--surface2); letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.comparison .comp-panel canvas, .comparison .comp-panel img { width: 100%; display: block; }
+.result-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.result-meta .meta-chip { padding: 5px 12px; border-radius: 16px; font-size: 0.74rem; font-family: var(--font-mono); background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.result-meta .meta-chip.highlight { background: var(--accent-bg); color: var(--accent); border-color: rgba(91,156,245,0.2); }
+.result-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.result-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 16px; background: var(--accent-bg); color: var(--accent); font-size: 0.78rem; font-weight: 500; font-family: var(--font-mono); }
+.result-tag .conf { opacity: 0.65; font-size: 0.7rem; }
+.result-empty { color: var(--text3); font-size: 0.85rem; padding: 8px 0; }
+
+.batch-results { margin-top: 20px; }
+.batch-results h4 { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text2); margin-bottom: 10px; font-weight: 400; }
+.batch-result-item { padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; }
+.batch-result-item:hover { background: var(--surface); border-color: var(--border-light); }
+.batch-result-item .br-meta { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text3); }
+
+/* ---- History ---- */
+.history-filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.history-list { }
+.history-item { display: flex; gap: 14px; padding: 14px; border-radius: var(--radius); border: 1px solid transparent; margin-bottom: 8px; transition: 0.15s var(--ease); cursor: pointer; }
+.history-item:hover { background: var(--surface); border-color: var(--border); }
+.history-item .thumb { width: 72px; height: 72px; border-radius: var(--radius); object-fit: cover; background: #000; flex-shrink: 0; border: 1px solid var(--border); }
+.history-item .info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.history-item .info .summary { font-size: 0.85rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item .info .meta { font-size: 0.7rem; color: var(--text3); margin-top: 2px; font-family: var(--font-mono); display: flex; gap: 10px; flex-wrap: wrap; }
+.history-item .info .tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.history-item .info .tags span { font-size: 0.64rem; padding: 2px 7px; border-radius: 3px; background: var(--accent-bg); color: var(--accent); font-family: var(--font-mono); }
+.history-item .arrow { color: var(--text3); font-size: 1rem; display: flex; align-items: center; opacity: 0; transition: 0.2s; }
+.history-item:hover .arrow { opacity: 1; }
+.empty-state { text-align: center; padding: 56px 20px; color: var(--text3); font-size: 0.88rem; }
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.25; }
+
+/* ---- Model Comparison Table ---- */
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.compare-table th, .compare-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+.compare-table th { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 400; background: var(--surface); }
+.compare-table td { font-family: var(--font-mono); }
+.compare-table tr:hover td { background: var(--surface); }
+.compare-table .best { color: var(--green); font-weight: 500; }
+.compare-chart { display: flex; gap: 0; height: 200px; align-items: flex-end; margin: 24px 0; padding: 0 4px; }
+.compare-chart .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.compare-chart .bar-col .bar { width: 40px; border-radius: 4px 4px 0 0; transition: 0.4s var(--ease); cursor: pointer; position: relative; }
+.compare-chart .bar-col .bar:hover { filter: brightness(1.3); }
+.compare-chart .bar-col .bar-val { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text2); }
+.compare-chart .bar-col .bar-label { font-family: var(--font-mono); font-size: 0.58rem; color: var(--text3); text-align: center; line-height: 1.2; }
+
+/* ---- Admin ---- */
+.admin-section { margin-bottom: 32px; }
+.admin-section h3 { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text3); margin-bottom: 12px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 400; }
+.admin-list { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 0.82rem; border-bottom: 1px solid var(--border); transition: 0.15s; background: var(--surface); }
+.admin-item:last-child { border-bottom: none; }
+.admin-item:hover { background: var(--surface2); }
+.admin-item .meta { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text3); }
+
+/* ---- Toast ---- */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 10px 18px; border-radius: var(--radius); font-size: 0.82rem; max-width: 360px; animation: toastIn 0.3s var(--ease); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.toast-out { animation: toastOut 0.25s var(--ease) forwards; }
+@keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
+.toast-success { background: #064e3b; color: #a7f3d0; border: 1px solid rgba(52,211,153,0.25); }
+.toast-error { background: #7f1d1d; color: #fecaca; border: 1px solid rgba(248,113,113,0.25); }
+.toast-warning { background: #78350f; color: #fde68a; border: 1px solid rgba(251,191,36,0.25); }
+
+/* ---- Loading ---- */
+.loading-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.loading-screen .loader { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-screen .loader-text { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text3); letter-spacing: 0.06em; }
+
+/* ---- Modal ---- */
+.modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(9,13,21,0.82); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.15s var(--ease); }
+@keyframes fadeIn { from { opacity: 0; } }
+.modal-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; width: 760px; max-width: 96vw; max-height: 88vh; overflow-y: auto; }
+.modal-panel img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+.modal-header { position: relative; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.modal-close { background: none; border: none; color: var(--text3); font-size: 1.2rem; cursor: pointer; }
+.modal-close:hover { color: var(--text); }
+
+/* ---- Pagination ---- */
+.pagination { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.pagination .page-btn { width: 32px; height: 32px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; font-family: var(--font-mono); }
+.pagination .page-btn:hover { border-color: var(--accent); color: var(--text); }
+.pagination .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pagination .page-btn:disabled { opacity: 0.3; cursor: default; }
+.pagination .page-info { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); padding: 0 8px; }
+
+/* Back button */
+.back-link { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; margin-bottom: 12px; font-size: 0.8rem; color: var(--accent); cursor: pointer; background: none; border: none; font-family: inherit; }
+.back-link:hover { color: var(--accent-hover); }
+.back-link .arrow-left { font-size: 1rem; }
+
+/* ---- Misc ---- */
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+.section-title { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 400; letter-spacing: 0.04em; color: var(--text2); margin-bottom: 18px; }
+.section-title-row { display: flex; justify-content: space-between; align-items: center; }
+.full-btn { width: 100%; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+.stat-card .stat-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 500; color: var(--accent); }
+.stat-card .stat-label { font-size: 0.68rem; color: var(--text3); margin-top: 2px; }
+
+/* ---- Group Cards (History) ---- */
+.group-card { border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; transition: 0.15s; background: var(--surface); }
+.group-card:hover { border-color: var(--border-light); }
+.group-card.batch { border-left: 3px solid var(--accent); }
+.group-header { display: flex; gap: 12px; align-items: center; padding: 12px 16px; cursor: pointer; user-select: none; transition: 0.15s; }
+.group-header:hover { background: var(--surface2); }
+.group-header .gthumb { width: 56px; height: 56px; border-radius: var(--radius); object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: #000; }
+.group-header .ginfo { flex: 1; min-width: 0; }
+.group-header .ginfo .gtitle { font-size: 0.85rem; font-weight: 500; }
+.group-header .ginfo .gmeta { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text3); margin-top: 3px; }
+.group-header .gexpand { color: var(--text3); font-size: 0.8rem; transition: 0.2s; flex-shrink: 0; }
+.group-header .gexpand.open { transform: rotate(180deg); }
+.group-body { border-top: 1px solid var(--border); padding: 0; display: none; }
+.group-body.open { display: block; }
+.group-body .history-item { border-bottom: 1px solid var(--border); margin-bottom: 0; border-radius: 0; }
+.group-body .history-item:last-child { border-bottom: none; }
+
+/* ---- Mode Toggle ---- */
+.mode-toggle { display: inline-flex; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); margin-right: 10px; }
+.mode-toggle .mode-btn { padding: 6px 14px; font-size: 0.78rem; background: var(--surface2); color: var(--text3); border: none; cursor: pointer; font-family: inherit; transition: 0.15s; }
+.mode-toggle .mode-btn.active { background: var(--accent); color: #fff; }
+.mode-toggle .mode-btn:hover:not(.active) { color: var(--text); }
+
+/* ---- Model Checkboxes ---- */
+.model-checks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.model-check { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); cursor: pointer; font-size: 0.76rem; font-family: var(--font-mono); transition: 0.15s; user-select: none; }
+.model-check:hover { border-color: var(--accent); }
+.model-check.checked { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.model-check .check-count { font-size: 0.65rem; opacity: 0.6; }
+
+/* ---- Compare Results ---- */
+.compare-results { margin-top: 20px; }
+.compare-block { margin-bottom: 28px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.compare-block .cb-title { padding: 10px 16px; background: var(--surface); font-size: 0.8rem; font-weight: 500; border-bottom: 1px solid var(--border); }
+.compare-grid { display: grid; grid-template-columns: 120px repeat(auto-fit, minmax(200px, 1fr)); gap: 0; }
+.compare-grid .cg-label { padding: 8px 10px; font-family: var(--font-mono); font-size: 0.64rem; color: var(--text3); display: flex; align-items: center; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.compare-grid .cg-cell { padding: 4px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.compare-grid .cg-cell:last-child { border-right: none; }
+.compare-grid .cg-cell img, .compare-grid .cg-cell canvas { width: 100%; display: block; border-radius: 4px; }
+.compare-grid .cg-cell .cg-meta { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text3); margin-top: 4px; text-align: center; }
+@media (max-width: 640px) {
+  .comparison { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .compare-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Loading -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loader"></div>
+  <div class="loader-text">LOADING</div>
+</div>
+
+<!-- Auth -->
+<div id="auth-screen" class="auth-wrapper hidden">
+  <div class="auth-card" id="login-card">
+    <h2>Login</h2>
+    <p class="subtitle">动平台障碍物识别系统</p>
+    <div id="login-msg"></div>
+    <div class="form-group"><label>Username</label><input class="form-input" id="login-user" placeholder="输入用户名" autocomplete="username" /></div>
+    <div class="form-group"><label>Password</label><input class="form-input" id="login-pass" type="password" placeholder="输入密码" autocomplete="current-password" /></div>
+    <button class="btn btn-primary full-btn" id="login-btn">登录</button>
+    <p style="text-align:center;margin-top:18px;font-size:0.84rem;color:var(--text2);">
+      没有账号？<button class="link-btn" id="show-register">立即注册</button>
+    </p>
+  </div>
+  <div class="auth-card hidden" id="register-card">
+    <h2>Register</h2>
+    <p class="subtitle">创建新账号</p>
+    <div id="register-msg"></div>
+    <div class="form-group"><label>Username</label><input class="form-input" id="register-user" placeholder="admin 即为管理员" /></div>
+    <div class="form-group"><label>Password</label><input class="form-input" id="register-pass" type="password" placeholder="密码（≥6 位）" /></div>
+    <button class="btn btn-primary full-btn" id="register-btn">注册</button>
+    <p style="text-align:center;margin-top:18px;font-size:0.84rem;color:var(--text2);">
+      已有账号？<button class="link-btn" id="show-login">去登录</button>
+    </p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app-screen" class="hidden">
+  <header class="topbar">
+    <div class="brand"><b>YOLO</b> 障碍物识别系统</div>
+    <div class="user-area">
+      <span id="me-name"></span>
+      <span id="me-role" class="role-badge"></span>
+      <button class="btn btn-outline btn-sm" id="app-logout">退出</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="detect">图片检测</button>
+    <button class="tab-btn" data-tab="history">检测历史</button>
+    <button class="tab-btn" data-tab="compare">模型对比</button>
+    <button class="tab-btn hidden" data-tab="admin" id="admin-tab-btn">管理</button>
+  </nav>
+
+  <!-- ======== Page: 图片检测 ======== -->
+  <div class="page-content" id="page-detect">
+    <div class="page">
+      <!-- Model Selector -->
+      <div class="section-title section-title-row">
+        选择检测模型
+        <div class="mode-toggle" id="mode-toggle">
+          <button class="mode-btn active" data-mode="single">单模型</button>
+          <button class="mode-btn" data-mode="compare">多模型对比</button>
+        </div>
+      </div>
+      <div id="single-model-area">
+        <div class="model-bar">
+          <select class="model-select" id="model-select"></select>
+          <span class="model-info-tip" id="model-info-tip"></span>
+        </div>
+      </div>
+      <div id="compare-model-area" class="hidden">
+        <div class="section-title" style="font-size:0.7rem;margin-bottom:8px">选中模型（最多6个）</div>
+        <div class="model-checks" id="model-checks"></div>
+      </div>
+
+      <div class="section-title">上传图片</div>
+      <div class="upload-actions">
+        <button class="btn btn-outline btn-sm" id="btn-single-upload">单张图片</button>
+        <button class="btn btn-outline btn-sm" id="btn-multi-upload">多选图片</button>
+        <button class="btn btn-outline btn-sm" id="btn-folder-upload">导入文件夹</button>
+      </div>
+      <input type="file" id="file-input-single" accept="image/*" class="hidden" />
+      <input type="file" id="file-input-multi" accept="image/*" multiple class="hidden" />
+      <input type="file" id="file-input-folder" accept="image/*" webkitdirectory class="hidden" />
+
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon">&#9638;</div>
+        <div class="upload-text">拖放图片到此处，或点击上方按钮选择</div>
+        <div class="upload-hint">JPG  PNG  BMP  WebP &nbsp;|&nbsp; 支持单张/多张/文件夹批量导入</div>
+      </div>
+
+      <!-- Preview area -->
+      <div id="preview-area"></div>
+
+      <button class="btn btn-primary full-btn" id="detect-btn" disabled>
+        <span id="detect-btn-text">开始检测</span>
+        <span class="spinner hidden" id="detect-spinner"></span>
+      </button>
+      <div id="detect-msg"></div>
+      <div id="batch-progress-area"></div>
+
+      <!-- Results -->
+      <div class="result-block hidden" id="result-block">
+        <div class="section-title section-title-row">
+          检测结果
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-outline btn-sm hidden" id="back-to-batch">&larr; 返回批量结果</button>
+            <button class="btn btn-ghost btn-sm" id="clear-result">清除</button>
+          </div>
+        </div>
+        <div class="result-meta" id="result-meta"></div>
+        <div class="comparison" id="comparison"></div>
+        <div class="result-tags" id="object-list"></div>
+      </div>
+
+      <!-- Batch results summary -->
+      <div class="batch-results hidden" id="batch-results">
+        <h4>批量检测结果</h4>
+        <div id="batch-results-list"></div>
+      </div>
+
+      <!-- Compare results -->
+      <div class="compare-results hidden" id="compare-results"></div>
+    </div>
+  </div>
+
+  <!-- ======== Page: 检测历史 ======== -->
+  <div class="page-content hidden" id="page-history">
+    <div class="page">
+      <div class="section-title section-title-row">
+        检测统计
+        <button class="btn btn-ghost btn-sm" id="refresh-stats">刷新</button>
+      </div>
+      <div class="stats-row" id="stats-cards">
+        <div class="stat-card"><div class="stat-val">-</div><div class="stat-label">总检测次数</div></div>
+        <div class="stat-card"><div class="stat-val">-</div><div class="stat-label">平均推理时间</div></div>
+        <div class="stat-card"><div class="stat-val">-</div><div class="stat-label">总目标数</div></div>
+        <div class="stat-card"><div class="stat-val">-</div><div class="stat-label">平均目标/张</div></div>
+      </div>
+
+      <div class="section-title section-title-row">
+        检测记录
+        <div style="display:flex;gap:8px">
+          <select class="model-select" id="history-model-filter" style="min-width:160px;font-size:0.75rem;padding:5px 10px;">
+            <option value="">全部模型</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="refresh-history">刷新</button>
+        </div>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="empty-state">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== Page: 模型对比 ======== -->
+  <div class="page-content hidden" id="page-compare">
+    <div class="page">
+      <div class="section-title">模型性能对比</div>
+      <div class="compare-chart" id="compare-chart"></div>
+
+      <div class="section-title" style="margin-top:24px">详细参数</div>
+      <div style="overflow-x:auto">
+        <table class="compare-table" id="compare-table">
+          <thead><tr><th>模型</th><th>参数量</th><th>GFLOPs</th><th>mAP@50</th><th>mAP@50:95</th><th>类别数</th><th>数据集</th></tr></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-title" style="margin-top:24px">轻量化压缩效率</div>
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead><tr><th>模型</th><th>参数量 vs Baseline</th><th>GFLOPs vs Baseline</th><th>mAP@50 vs Baseline</th><th>参数效率 (mAP/M参数)</th></tr></thead>
+          <tbody id="efficiency-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== Page: 管理 ======== -->
+  <div class="page-content hidden" id="page-admin">
+    <div class="page">
+      <div class="admin-section">
+        <h3>用户管理</h3>
+        <div class="admin-list" id="users-list"></div>
+      </div>
+      <div class="admin-section">
+        <h3>全局检测记录</h3>
+        <div class="admin-list" id="admin-records"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// UTILITY
+// ============================================================
+const $ = (s) => document.getElementById(s);
+function hide(s) { $(s).classList.add('hidden'); }
+function show(s) { $(s).classList.remove('hidden'); }
+
+function showToast(msg, type = 'success', duration = 3200) {
+  const container = $('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.classList.add('toast-out'); }, duration - 300);
+  setTimeout(() => el.remove(), duration);
+}
+
+async function api(path, opts = {}) {
+  const token = localStorage.getItem('access_token');
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (!(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  try {
+    const resp = await fetch(path, { ...opts, headers });
+    if (resp.status === 401) {
+      const ok = await refreshToken();
+      if (ok) {
+        headers['Authorization'] = `Bearer ${localStorage.getItem('access_token')}`;
+        const retry = await fetch(path, { ...opts, headers });
+        return retry.json();
+      }
+    }
+    return resp.json();
+  } catch (e) { return { code: -1, message: '网络错误: ' + e.message }; }
+}
+
+async function refreshToken() {
+  const rt = localStorage.getItem('refresh_token');
+  if (!rt) return false;
+  const r = await fetch('/api/auth/refresh', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh_token: rt }),
+  });
+  const j = await r.json();
+  if (j.code === 0) {
+    localStorage.setItem('access_token', j.data.access_token);
+    localStorage.setItem('refresh_token', j.data.refresh_token);
+    return true;
+  }
+  return false;
+}
+
+// ============================================================
+// STATE
+// ============================================================
+const PAGE_SIZES = { preview: 20, batch: 15, history: 12 };
+
+const state = {
+  me: null,
+  selectedFiles: [],   // array of File objects
+  models: [],          // available models from API
+  currentVariant: 'baseline',
+  tab: 'detect',
+  batchResults: [],    // results from batch detection
+  previewPage: 0,      // current page for file preview grid
+  batchPage: 0,        // current page for batch results
+  viewingBatchIdx: -1, // which batch item is being viewed in detail, -1 if none
+  historyPage: 0,      // current page for history list
+  historyRecords: [],  // cached history records
+  compareMode: false,  // true = multi-model compare mode
+  selectedVariants: [], // checked model variants in compare mode
+};
+
+function renderPagination(total, currentPage, pageSize, containerId, onChange) {
+  const totalPages = Math.ceil(total / pageSize);
+  if (totalPages <= 1) return '';
+  const start = currentPage * pageSize + 1;
+  const end = Math.min((currentPage + 1) * pageSize, total);
+
+  let btns = '';
+  // Prev
+  btns += `<button class="page-btn" ${currentPage === 0 ? 'disabled' : ''} data-pg="prev">&laquo;</button>`;
+  // Page numbers (show max 7)
+  let pStart = Math.max(0, currentPage - 3);
+  let pEnd = Math.min(totalPages, pStart + 7);
+  if (pEnd - pStart < 7) pStart = Math.max(0, pEnd - 7);
+  for (let i = pStart; i < pEnd; i++) {
+    btns += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-pg="${i}">${i + 1}</button>`;
+  }
+  // Next
+  btns += `<button class="page-btn" ${currentPage >= totalPages - 1 ? 'disabled' : ''} data-pg="next">&raquo;</button>`;
+
+  const html = `<div class="pagination" id="${containerId}">
+    ${btns}
+    <span class="page-info">${start}-${end} / ${total}</span>
+  </div>`;
+
+  // Bind events after DOM insertion
+  setTimeout(() => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.querySelectorAll('.page-btn[data-pg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.pg;
+        if (v === 'prev') onChange(Math.max(0, currentPage - 1));
+        else if (v === 'next') onChange(Math.min(totalPages - 1, currentPage + 1));
+        else onChange(parseInt(v));
+      });
+    });
+  }, 0);
+  return html;
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+
+  hide('page-detect'); hide('page-history'); hide('page-compare'); hide('page-admin');
+  show(`page-${tab}`);
+
+  if (tab === 'history') { loadStats(); loadHistory(); }
+  if (tab === 'compare') loadComparison();
+  if (tab === 'admin') loadAdmin();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// ============================================================
+// AUTH
+// ============================================================
+function showMsg(id, text, type) {
+  const el = $(id);
+  el.className = `msg msg-${type}`;
+  el.textContent = text;
+}
+
+async function doLogin() {
+  const username = $('login-user').value.trim();
+  const password = $('login-pass').value;
+  if (!username || !password) { showMsg('login-msg', '请填写用户名和密码', 'error'); return; }
+  const r = await fetch('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const j = await r.json();
+  if (j.code !== 0) { showMsg('login-msg', j.message || '登录失败', 'error'); return; }
+  localStorage.setItem('access_token', j.data.access_token);
+  localStorage.setItem('refresh_token', j.data.refresh_token);
+  await initApp();
+}
+
+async function doRegister() {
+  const username = $('register-user').value.trim();
+  const password = $('register-pass').value;
+  if (!username || !password) { showMsg('register-msg', '请填写用户名和密码', 'error'); return; }
+  const r = await fetch('/api/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const j = await r.json();
+  if (j.code !== 0) { showMsg('register-msg', j.message || '注册失败', 'error'); return; }
+  showMsg('register-msg', '注册成功，请登录', 'success');
+  setTimeout(() => { hide('register-card'); show('login-card'); }, 1000);
+}
+
+function logout() {
+  localStorage.removeItem('access_token'); localStorage.removeItem('refresh_token');
+  state.me = null; state.selectedFiles = [];
+  hide('app-screen'); show('auth-screen');
+  hide('register-card'); show('login-card');
+  resetDetect();
+}
+
+function resetDetect() {
+  state.selectedFiles = [];
+  state.batchResults = [];
+  state.previewPage = 0;
+  state.batchPage = 0;
+  state.viewingBatchIdx = -1;
+  renderPreview();
+  $('detect-btn').disabled = true;
+  $('detect-msg').innerHTML = '';
+  hide('result-block');
+  hide('batch-results');
+  $('batch-progress-area').innerHTML = '';
+}
+
+// ============================================================
+// MODEL LOADING
+// ============================================================
+async function loadModels() {
+  const r = await api('/api/detections/models');
+  if (r.code === 0 && r.data) {
+    state.models = r.data;
+
+    // Single model select
+    const sel = $('model-select');
+    sel.innerHTML = r.data.map(m =>
+      `<option value="${m.variant}">${m.name} &mdash; ${m.params}参数 | mAP@50=${m.mAP50.toFixed(3)}</option>`
+    ).join('');
+    sel.value = state.currentVariant;
+    sel.addEventListener('change', () => {
+      state.currentVariant = sel.value;
+      updateModelTip();
+    });
+    updateModelTip();
+
+    // Model checkboxes for compare mode
+    renderModelChecks();
+
+    // History filter
+    const hf = $('history-model-filter');
+    hf.innerHTML = '<option value="">全部模型</option>' + r.data.map(m =>
+      `<option value="${m.variant}">${m.name}</option>`
+    ).join('');
+    hf.addEventListener('change', loadHistory);
+  }
+}
+
+function renderModelChecks() {
+  const container = $('model-checks');
+  container.innerHTML = state.models.map(m => {
+    const checked = state.selectedVariants.includes(m.variant);
+    return `<span class="model-check ${checked ? 'checked' : ''}" data-variant="${m.variant}">
+      ${m.name} <span class="check-count">mAP@50=${m.mAP50.toFixed(3)}</span>
+    </span>`;
+  }).join('');
+  container.querySelectorAll('.model-check').forEach(el => {
+    el.addEventListener('click', () => {
+      const v = el.dataset.variant;
+      if (state.selectedVariants.includes(v)) {
+        state.selectedVariants = state.selectedVariants.filter(x => x !== v);
+      } else if (state.selectedVariants.length < 6) {
+        state.selectedVariants.push(v);
+      } else {
+        showToast('最多选择6个模型', 'warning');
+        return;
+      }
+      renderModelChecks();
+      updateCompareDetectBtn();
+    });
+  });
+}
+
+function updateCompareDetectBtn() {
+  if (!state.compareMode) return;
+  const n = state.selectedVariants.length;
+  $('detect-btn').disabled = n === 0 || !state.selectedFiles.length;
+  $('detect-btn-text').textContent = n
+    ? `开始对比检测 (${n}个模型, ${state.selectedFiles.length || 0}张图)`
+    : '请选择至少一个模型';
+}
+
+function updateModelTip() {
+  const m = state.models.find(x => x.variant === state.currentVariant);
+  if (m) {
+    $('model-info-tip').textContent = `${m.description} | 数据集: ${m.dataset}`;
+  }
+}
+
+// ============================================================
+// UPLOAD & FILE HANDLING
+// ============================================================
+function setupUpload() {
+  const zone = $('upload-zone');
+
+  // Button: single
+  $('btn-single-upload').addEventListener('click', () => $('file-input-single').click());
+  $('btn-multi-upload').addEventListener('click', () => $('file-input-multi').click());
+  $('btn-folder-upload').addEventListener('click', () => $('file-input-folder').click());
+
+  // File inputs
+  $('file-input-single').addEventListener('change', () => {
+    if ($('file-input-single').files.length) {
+      state.selectedFiles = [($('file-input-single').files[0])];
+      renderPreview();
+    }
+  });
+  $('file-input-multi').addEventListener('change', () => {
+    state.selectedFiles = Array.from($('file-input-multi').files);
+    renderPreview();
+  });
+  $('file-input-folder').addEventListener('change', () => {
+    state.selectedFiles = Array.from($('file-input-folder').files).filter(f => f.type.startsWith('image/'));
+    renderPreview();
+  });
+
+  // Drag & drop
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault(); zone.style.borderColor = '';
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    if (files.length) { state.selectedFiles = files; renderPreview(); }
+    else showToast('仅支持图片文件', 'warning');
+  });
+
+  $('detect-btn').addEventListener('click', doDetection);
+  $('clear-result').addEventListener('click', () => {
+    if (state.viewingBatchIdx >= 0) {
+      showBatchResults();
+    } else {
+      hide('result-block'); hide('batch-results'); hide('compare-results');
+      state.viewingBatchIdx = -1;
+    }
+  });
+  $('back-to-batch').addEventListener('click', showBatchResults);
+
+  // Mode toggle
+  document.querySelectorAll('.mode-toggle .mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleCompareMode(btn.dataset.mode === 'compare'));
+  });
+}
+
+function renderPreview() {
+  const area = $('preview-area');
+  if (!state.selectedFiles.length) {
+    area.innerHTML = '';
+    $('detect-btn').disabled = true;
+    $('detect-btn-text').textContent = '开始检测';
+    return;
+  }
+
+  $('detect-btn').disabled = false;
+  const total = state.selectedFiles.length;
+  const pageSize = PAGE_SIZES.preview;
+  const totalPages = Math.ceil(total / pageSize);
+  const page = Math.min(state.previewPage, totalPages - 1);
+
+  if (total === 1) {
+    const file = state.selectedFiles[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      area.innerHTML = `
+        <div class="single-preview">
+          <img src="${e.target.result}" alt="" />
+          <button class="clear-btn" id="clear-single">&#10005;</button>
+        </div>`;
+      document.getElementById('clear-single').addEventListener('click', () => {
+        state.selectedFiles = []; state.previewPage = 0; renderPreview();
+      });
+    };
+    reader.readAsDataURL(file);
+  } else {
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, total);
+    const pageFiles = state.selectedFiles.slice(start, end);
+
+    let html = `<div class="preview-grid" id="preview-grid"></div>`;
+    // Summary + clear
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">`;
+    html += `<span style="font-size:0.78rem;color:var(--text3);font-family:var(--font-mono)">共 ${total} 张图片</span>`;
+    html += `<button class="btn btn-ghost btn-sm" id="clear-all-files">清除全部</button>`;
+    html += `</div>`;
+    html += renderPagination(total, page, pageSize, 'preview-pagination', (newPage) => {
+      state.previewPage = newPage;
+      renderPreview();
+    });
+    area.innerHTML = html;
+
+    const grid = document.getElementById('preview-grid');
+    pageFiles.forEach((file, i) => {
+      const realIdx = start + i;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const card = document.createElement('div');
+        card.className = 'preview-card';
+        card.innerHTML = `<img src="${e.target.result}" alt="" /><span class="idx">${realIdx + 1}</span><button class="remove-btn" data-idx="${realIdx}">&#10005;</button>`;
+        card.querySelector('.remove-btn').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.selectedFiles.splice(realIdx, 1);
+          if (state.previewPage > 0 && state.previewPage * pageSize >= state.selectedFiles.length) state.previewPage--;
+          renderPreview();
+        });
+        grid.appendChild(card);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clear-all-files').addEventListener('click', () => {
+      state.selectedFiles = []; state.previewPage = 0; renderPreview();
+    });
+  }
+
+  if (state.compareMode) {
+    updateCompareDetectBtn();
+  } else {
+    $('detect-btn-text').textContent = total > 1
+      ? `开始批量检测 (${total} 张)`
+      : '开始检测';
+  }
+}
+
+// ============================================================
+// DETECTION
+// ============================================================
+async function doDetection() {
+  if (!state.selectedFiles.length) return;
+
+  if (state.compareMode) {
+    await doCompareDetection();
+    return;
+  }
+
+  hide('result-block'); hide('batch-results');
+  $('detect-msg').innerHTML = '';
+  $('batch-progress-area').innerHTML = '';
+
+  const total = state.selectedFiles.length;
+  const variant = state.currentVariant;
+
+  if (total === 1) {
+    // Single detection
+    state.viewingBatchIdx = -1;
+    $('detect-btn-text').textContent = '检测中...';
+    $('detect-spinner').classList.remove('hidden');
+    $('detect-btn').disabled = true;
+
+    const fd = new FormData();
+    fd.append('file', state.selectedFiles[0]);
+    fd.append('variant', variant);
+
+    const token = localStorage.getItem('access_token');
+    const r = await fetch('/api/detections/upload', {
+      method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd,
+    });
+    const j = await r.json();
+
+    $('detect-btn-text').textContent = '开始检测';
+    $('detect-spinner').classList.add('hidden');
+    $('detect-btn').disabled = false;
+
+    if (j.code !== 0) {
+      $('detect-msg').innerHTML = `<div class="msg msg-error">${j.message || '检测失败'}</div>`;
+      showToast(j.message || '检测失败', 'error');
+      return;
+    }
+
+    const record = j.data.record;
+    const count = record.result_json?.objects?.length || 0;
+    $('detect-msg').innerHTML = `<div class="msg msg-success">检测完成 &mdash; 识别到 ${count} 个目标</div>`;
+    show('result-block');
+    await renderSingleResult(record);
+    showToast(count === 0 ? '未检测到障碍物' : `识别到 ${count} 个目标`, count === 0 ? 'warning' : 'success');
+
+  } else {
+    // Batch detection
+    const fd = new FormData();
+    state.selectedFiles.forEach(f => fd.append('files', f));
+    fd.append('variant', variant);
+
+    $('detect-btn-text').textContent = `批量检测中... (0/${total})`;
+    $('detect-spinner').classList.remove('hidden');
+    $('detect-btn').disabled = true;
+
+    // Show progress
+    $('batch-progress-area').innerHTML = `
+      <div class="batch-progress">
+        <div class="bar-track"><div class="bar-fill" id="batch-bar" style="width:0%"></div></div>
+        <div class="bar-text" id="batch-text">准备中...</div>
+      </div>`;
+
+    const token = localStorage.getItem('access_token');
+    const r = await fetch('/api/detections/upload/batch', {
+      method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd,
+    });
+    const j = await r.json();
+
+    $('detect-btn-text').textContent = `开始批量检测 (${total} 张)`;
+    $('detect-spinner').classList.add('hidden');
+    $('detect-btn').disabled = false;
+    $('batch-progress-area').innerHTML = '';
+
+    if (j.code !== 0) {
+      $('detect-msg').innerHTML = `<div class="msg msg-error">${j.message || '检测失败'}</div>`;
+      showToast('批量检测失败', 'error');
+      return;
+    }
+
+    const { batch_id, success, failed, records } = j.data;
+    state.batchResults = records;
+    state.batchPage = 0;
+    state.viewingBatchIdx = -1;
+    $('detect-msg').innerHTML = `<div class="msg msg-success">批量检测完成: ${success} 成功, ${failed} 失败</div>`;
+    show('batch-results');
+    renderBatchResults();
+    showToast(`批量检测完成: ${success} 张成功`, success === total ? 'success' : 'warning');
+
+    // Simulate progress fill
+    $('batch-bar').style.width = '100%';
+    $('batch-text').textContent = `完成: ${success}/${total}`;
+  }
+}
+
+function renderBatchResults() {
+  const records = state.batchResults;
+  if (!records.length) { $('batch-results-list').innerHTML = '<div class="empty-state">无结果</div>'; return; }
+
+  const total = records.length;
+  const pageSize = PAGE_SIZES.batch;
+  const totalPages = Math.ceil(total / pageSize);
+  const page = Math.min(state.batchPage, totalPages - 1);
+  const start = page * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const pageRecs = records.slice(start, end);
+
+  let html = `<h4>批量检测结果 <span style="font-weight:400;color:var(--text3);font-family:var(--font-mono);font-size:0.7rem">(#${records[0]?.batch_id || ''})</span></h4>`;
+  html += pageRecs.map((rec, i) => {
+    const realIdx = start + i;
+    const objs = rec.result_json?.objects || [];
+    const tags = objs.slice(0, 3).map(o => `${o.label} ${(o.confidence*100).toFixed(0)}%`).join(', ');
+    const t = rec.inference_time_ms ? `${rec.inference_time_ms}ms` : '';
+    return `<div class="batch-result-item" data-idx="${realIdx}">
+      <span>${rec.original_filename || '图片 #'+(realIdx+1)} &mdash; ${rec.summary || ''}</span>
+      <span class="br-meta">${t} ${tags ? '| '+tags : ''}</span>
+    </div>`;
+  }).join('');
+  html += renderPagination(total, page, pageSize, 'batch-pagination', (newPage) => {
+    state.batchPage = newPage;
+    renderBatchResults();
+  });
+  $('batch-results-list').innerHTML = html;
+
+  // Click batch item to show detail
+  $('batch-results-list').querySelectorAll('.batch-result-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.dataset.idx);
+      if (state.batchResults[idx]) {
+        state.viewingBatchIdx = idx;
+        show('result-block');
+        renderSingleResult(state.batchResults[idx]);
+        hide('batch-results');
+      }
+    });
+  });
+}
+
+function showBatchResults() {
+  state.viewingBatchIdx = -1;
+  hide('result-block');
+  show('batch-results');
+  renderBatchResults();
+}
+
+async function renderSingleResult(record) {
+  // Show back button when viewing from batch
+  const fromBatch = state.viewingBatchIdx >= 0;
+  if (fromBatch) {
+    $('back-to-batch').classList.remove('hidden');
+    $('clear-result').textContent = '关闭';
+  } else {
+    $('back-to-batch').classList.add('hidden');
+    $('clear-result').textContent = '清除';
+  }
+
+  const objects = record.result_json?.objects || [];
+  const imgPath = record.original_image_path || record.result_json?.image;
+
+  // Meta chips
+  const modelName = record.result_json?.model_name || record.model_variant || '-';
+  const speed = record.inference_time_ms || record.result_json?.inference_time_ms;
+  const w = record.image_width || record.result_json?.image_width;
+  const h = record.image_height || record.result_json?.image_height;
+  $('result-meta').innerHTML = [
+    `<span class="meta-chip highlight">模型: ${modelName}</span>`,
+    speed != null ? `<span class="meta-chip">推理耗时: ${speed}ms</span>` : '',
+    w && h ? `<span class="meta-chip">尺寸: ${w}&times;${h}</span>` : '',
+    `<span class="meta-chip">目标数: ${objects.length}</span>`,
+  ].filter(Boolean).join('');
+
+  // Object tags
+  $('object-list').innerHTML = objects.length
+    ? objects.map(o => `<span class="result-tag">${o.label}<span class="conf">${(o.confidence*100).toFixed(1)}%</span></span>`).join('')
+    : '<span class="result-empty">未检测到障碍物</span>';
+
+  // Comparison: original + annotated
+  const comp = $('comparison');
+  const srcUrl = imgPath ? '/' + imgPath : '';
+
+  // Canvas (annotated)
+  comp.innerHTML = `
+    <div class="comp-panel">
+      <div class="comp-label">原始图片</div>
+      <img src="${srcUrl}" alt="" id="comp-orig-img" />
+    </div>
+    <div class="comp-panel">
+      <div class="comp-label">检测标注</div>
+      <canvas id="result-canvas"></canvas>
+    </div>`;
+
+  // Draw annotated canvas
+  const img = new Image();
+  img.onload = () => {
+    const canvas = $('result-canvas');
+    const maxW = canvas.parentElement.clientWidth;
+    const scale = maxW / img.width;
+    canvas.width = maxW;
+    canvas.height = img.height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const colors = ['#5b9cf5','#34d399','#fbbf24','#f87171','#a78bfa','#f472b6','#22d3ee','#a3e635','#fb923c','#818cf8'];
+    objects.forEach((o, i) => {
+      const [x1, y1, x2, y2] = o.bbox;
+      const color = colors[i % colors.length];
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+      ctx.strokeRect(x1*scale, y1*scale, (x2-x1)*scale, (y2-y1)*scale);
+
+      const label = `${o.label} ${(o.confidence*100).toFixed(0)}%`;
+      ctx.font = 'bold 12px -apple-system, "PingFang SC", sans-serif';
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillStyle = color;
+      ctx.fillRect(x1*scale, y1*scale-22, tw, 22);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x1*scale+5, y1*scale-7);
+    });
+
+    if (!objects.length) {
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.font = '14px -apple-system, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('未检测到障碍物', canvas.width/2, canvas.height/2);
+    }
+  };
+  img.src = srcUrl;
+}
+
+// ---- Compare Mode ----
+
+function toggleCompareMode(on) {
+  state.compareMode = on;
+  document.querySelectorAll('.mode-toggle .mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === (on ? 'compare' : 'single'));
+  });
+  if (on) {
+    hide('single-model-area');
+    show('compare-model-area');
+    state.selectedVariants = [state.currentVariant];
+    renderModelChecks();
+  } else {
+    show('single-model-area');
+    hide('compare-model-area');
+  }
+  hide('result-block'); hide('batch-results'); hide('compare-results');
+  updateCompareDetectBtn();
+  if (!on) { $('detect-btn').disabled = state.selectedFiles.length === 0; }
+}
+
+async function doCompareDetection() {
+  if (!state.selectedVariants.length || !state.selectedFiles.length) return;
+
+  hide('result-block'); hide('batch-results'); hide('compare-results');
+  $('detect-msg').innerHTML = '';
+  $('detect-btn-text').textContent = '对比检测中...';
+  $('detect-spinner').classList.remove('hidden');
+  $('detect-btn').disabled = true;
+
+  const fd = new FormData();
+  state.selectedFiles.forEach(f => fd.append('files', f));
+  state.selectedVariants.forEach(v => fd.append('variants', v));
+
+  const token = localStorage.getItem('access_token');
+  const r = await fetch('/api/detections/compare', {
+    method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd,
+  });
+  const j = await r.json();
+
+  $('detect-btn-text').textContent = `开始对比检测 (${state.selectedVariants.length}个模型, ${state.selectedFiles.length}张图)`;
+  $('detect-spinner').classList.add('hidden');
+  $('detect-btn').disabled = false;
+
+  if (j.code !== 0) {
+    $('detect-msg').innerHTML = `<div class="msg msg-error">${j.message || '对比检测失败'}</div>`;
+    showToast(j.message || '对比检测失败', 'error');
+    return;
+  }
+
+  $('detect-msg').innerHTML = `<div class="msg msg-success">对比检测完成: ${j.data.variants.length}个模型 &times; ${j.data.image_count}张图片</div>`;
+  show('compare-results');
+  renderCompareResults(j.data);
+  showToast('对比检测完成', 'success');
+}
+
+function renderCompareResults(data) {
+  const container = $('compare-results');
+  const { variants, results } = data;
+  if (!variants.length) { container.innerHTML = '<div class="empty-state">无结果</div>'; return; }
+
+  let html = '';
+  html += `<div class="section-title-row" style="margin-bottom:16px">对比结果</div>`;
+
+  // Summary cards
+  html += `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px">`;
+  variants.forEach(v => {
+    const r = results[v];
+    if (!r) return;
+    html += `<div class="stat-card" style="flex:1;min-width:120px">
+      <div class="stat-val" style="font-size:1rem">${r.model_name}</div>
+      <div class="stat-label">${r.records.length}张图 &middot; ${r.avg_time_ms}ms/张 &middot; ${r.total_objects}个目标</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // ---- Efficiency Analysis ----
+  const modelMap = {};
+  state.models.forEach(m => { modelMap[m.variant] = m; });
+  const efficiencyData = variants.map(v => {
+    const r = results[v];
+    const m = modelMap[v];
+    if (!r || !m) return null;
+    const gflops = m.gflops || 1;
+    const paramsNum = parseFloat(m.params) || 1;
+    const computeCost = r.avg_time_ms * gflops;           // lower = better
+    const objPerCost = computeCost > 0 ? r.total_objects / computeCost * 1000 : 0;  // higher = better
+    const objPerParam = r.total_objects / paramsNum;
+    return { variant: v, name: r.model_name, params: m.params, gflops, avg_time: r.avg_time_ms,
+      total_objects: r.total_objects, computeCost, objPerCost, objPerParam };
+  }).filter(Boolean);
+
+  if (efficiencyData.length >= 2) {
+    const bestEff = efficiencyData.reduce((a, b) => a.objPerCost > b.objPerCost ? a : b);
+    html += `<div class="section-title" style="margin-top:8px">资源效率分析</div>`;
+    html += `<div style="overflow-x:auto;margin-bottom:18px">
+      <table class="compare-table">
+        <thead><tr>
+          <th>模型</th><th>参数量</th><th>GFLOPs</th>
+          <th>平均耗时</th><th>总目标数</th>
+          <th>计算开销<br><span style="font-weight:400;font-size:0.6rem">耗时×GFLOPs ↓</span></th>
+          <th>检测效率<br><span style="font-weight:400;font-size:0.6rem">目标/(耗时×GFLOPs) ↑</span></th>
+        </tr></thead>
+        <tbody>${efficiencyData.map(d => `
+          <tr>
+            <td>${d.name}</td>
+            <td>${d.params}</td>
+            <td>${d.gflops}</td>
+            <td>${d.avg_time}ms</td>
+            <td>${d.total_objects}</td>
+            <td style="font-family:var(--font-mono)">${d.computeCost.toFixed(0)}</td>
+            <td style="font-family:var(--font-mono);${d.objPerCost === bestEff.objPerCost ? 'color:var(--green);font-weight:500' : ''}">${d.objPerCost.toFixed(3)}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>`;
+
+    const best = efficiencyData[0];
+    html += `<div style="font-size:0.78rem;color:var(--text2);margin-bottom:18px;padding:12px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)">
+      <b>${bestEff.name}</b> 检测效率最高（每单位计算量检测 <b>${bestEff.objPerCost.toFixed(3)}</b> 个目标）。
+      相比 ${efficiencyData[0].name}：参数量减少 <b>${((1 - parseFloat(bestEff.params)/parseFloat(efficiencyData[0].params))*100).toFixed(0)}%</b>，
+      计算开销减少 <b>${((1 - bestEff.computeCost/efficiencyData[0].computeCost)*100).toFixed(0)}%</b>，
+      检测效率提升 <b>${((bestEff.objPerCost/efficiencyData[0].objPerCost - 1)*100).toFixed(0)}%</b>。
+    </div>`;
+  }
+
+  // Per-image comparison
+  const nImages = Math.max(...variants.map(v => (results[v]?.records || []).length), 0);
+  for (let i = 0; i < nImages; i++) {
+    html += `<div class="compare-block">
+      <div class="cb-title">图片 #${i + 1}</div>
+      <div class="compare-grid">`;
+
+    // Original
+    const firstRec = (results[variants[0]]?.records || [])[i];
+    const origPath = firstRec?.original_image_path || '';
+    html += `<div class="cg-label">原始图</div>`;
+    html += `<div class="cg-cell"><img src="/${origPath}" alt="" style="width:100%;display:block" /></div>`;
+
+    // Annotated per model
+    variants.forEach(v => {
+      const rec = (results[v]?.records || [])[i];
+      if (!rec) { html += `<div class="cg-label">${results[v]?.model_name || v}</div><div class="cg-cell"><div class="empty-state">-</div></div>`; return; }
+      const objs = rec.result_json?.objects || [];
+      const vizPath = rec.visualized_image_path || '';
+      html += `<div class="cg-label">${results[v]?.model_name || v}</div>`;
+      html += `<div class="cg-cell">
+        <img src="/${vizPath}" alt="" style="width:100%;display:block" />
+        <div class="cg-meta">${objs.length}个目标 &middot; ${rec.inference_time_ms}ms</div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+async function loadStats() {
+  const r = await api('/api/detections/stats');
+  if (r.code !== 0 || !r.data) return;
+  const s = r.data;
+  const cards = $('stats-cards').children;
+  cards[0].querySelector('.stat-val').textContent = s.total;
+  cards[1].querySelector('.stat-val').textContent = s.avg_time_ms + 'ms';
+  cards[2].querySelector('.stat-val').textContent = s.total_objects;
+  cards[3].querySelector('.stat-val').textContent = s.avg_objects;
+}
+
+async function loadHistory() {
+  const mv = $('history-model-filter').value;
+  let url = '/api/detections/record-groups';
+  const params = [];
+  if (mv) params.push('model_variant=' + encodeURIComponent(mv));
+  if (params.length) url += '?' + params.join('&');
+
+  const r = await api(url);
+  const list = $('history-list');
+  if (r.code !== 0) { list.innerHTML = '<div class="empty-state">加载失败</div>'; return; }
+  const groups = r.data?.groups;
+  if (!groups || !groups.length) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">&#9638;</div>暂无检测记录<br><span style="font-size:0.75rem;color:var(--text3)">上传图片开始检测</span></div>';
+    return;
+  }
+
+  state.historyRecords = groups;  // now stores groups, not flat records
+  state.historyPage = 0;
+  renderHistory();
+  state.expandedGroups = {};
+}
+
+function renderHistory() {
+  const groups = state.historyRecords;
+  const list = $('history-list');
+  if (!groups.length) return;
+
+  const total = groups.length;
+  const pageSize = PAGE_SIZES.history;
+  const totalPages = Math.ceil(total / pageSize);
+  const page = Math.min(state.historyPage, totalPages - 1);
+  const start = page * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const pageGroups = groups.slice(start, end);
+
+  const modelMap = {};
+  state.models.forEach(m => { modelMap[m.variant] = m.name; });
+
+  let html = pageGroups.map(g => {
+    if (g.type === 'batch') {
+      // Batch group card
+      const expanded = state.expandedGroups[g.group_id];
+      const recs = g.records || [];
+      return `
+        <div class="group-card batch">
+          <div class="group-header" data-gid="${g.group_id}">
+            <img class="gthumb" src="/${g.thumbnail_path || ''}" alt="" onerror="this.style.display='none'" loading="lazy" />
+            <div class="ginfo">
+              <div class="gtitle">${g.summary}</div>
+              <div class="gmeta">${formatTime(g.created_at)} &middot; 批次ID: ${g.batch_id}</div>
+            </div>
+            <span class="gexpand ${expanded ? 'open' : ''}">&#9660;</span>
+          </div>
+          <div class="group-body ${expanded ? 'open' : ''}">
+            ${renderBatchRecords(recs, modelMap)}
+          </div>
+        </div>`;
+    } else {
+      // Single record
+      const item = g.records[0];
+      if (!item) return '';
+      const objs = item.result_json?.objects || [];
+      const tags = objs.slice(0, 4).map(o => `<span>${o.label} ${(o.confidence*100).toFixed(0)}%</span>`).join('');
+      const modelName = modelMap[item.model_variant] || item.result_json?.model_name || item.model_variant || '-';
+      const speed = item.inference_time_ms ? `${item.inference_time_ms}ms` : '';
+      return `
+        <div class="history-item" data-id="${item.id}" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px">
+          <img class="thumb" src="/${item.visualized_image_path || ''}" alt="" onerror="this.style.display='none'" loading="lazy" />
+          <div class="info">
+            <div class="summary">${item.summary || '检测记录 #' + item.id}</div>
+            <div class="meta">
+              <span>${formatTime(item.created_at)}</span>
+              ${modelName ? '<span>'+modelName+'</span>' : ''}
+              ${speed ? '<span>'+speed+'</span>' : ''}
+            </div>
+            <div class="tags">${tags}</div>
+          </div>
+          <div class="arrow">&rarr;</div>
+        </div>`;
+    }
+  }).join('');
+
+  html += renderPagination(total, page, pageSize, 'history-pagination', (newPage) => {
+    state.historyPage = newPage;
+    renderHistory();
+    $('history-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  list.innerHTML = html;
+
+  // Batch group click → expand/collapse
+  list.querySelectorAll('.group-header').forEach(el => {
+    el.addEventListener('click', () => toggleGroup(el.dataset.gid));
+  });
+
+  // Single history item click → modal detail
+  list.querySelectorAll('.history-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.group-body')) return; // don't fire from inside group body
+      openHistoryDetail(el.dataset.id);
+    });
+  });
+
+  // Records inside batch body → modal detail
+  list.querySelectorAll('.group-body .history-item').forEach(el => {
+    el.addEventListener('click', () => openHistoryDetail(el.dataset.id));
+  });
+}
+
+function renderBatchRecords(records, modelMap) {
+  return records.map(item => {
+    const objs = item.result_json?.objects || [];
+    const tags = objs.slice(0, 3).map(o => `<span>${o.label} ${(o.confidence*100).toFixed(0)}%</span>`).join('');
+    const modelName = modelMap[item.model_variant] || item.result_json?.model_name || item.model_variant || '-';
+    const speed = item.inference_time_ms ? `${item.inference_time_ms}ms` : '';
+    return `
+      <div class="history-item" data-id="${item.id}">
+        <img class="thumb" src="/${item.visualized_image_path || ''}" alt="" onerror="this.style.display='none'" loading="lazy" />
+        <div class="info">
+          <div class="summary">${item.original_filename || '图片 #'+item.id}</div>
+          <div class="meta">
+            <span>${modelName}</span>
+            <span>${speed}</span>
+          </div>
+          <div class="tags">${tags}</div>
+        </div>
+        <div class="arrow">&rarr;</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleGroup(gid) {
+  if (!state.expandedGroups) state.expandedGroups = {};
+  state.expandedGroups[gid] = !state.expandedGroups[gid];
+  renderHistory();
+}
+
+function formatTime(t) {
+  if (!t) return '';
+  const d = new Date(t);
+  return d.toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+async function openHistoryDetail(id) {
+  const r = await api('/api/detections/records');
+  if (r.code !== 0 || !r.data) return;
+  const record = r.data.find(item => String(item.id) === String(id));
+  if (!record) return;
+
+  const modelMap = {};
+  state.models.forEach(m => { modelMap[m.variant] = m.name; });
+  const modelName = modelMap[record.model_variant] || record.result_json?.model_name || record.model_variant || '-';
+
+  function doClose() { overlay.remove(); document.removeEventListener('keydown', onEsc); }
+  function onEsc(e) { if (e.key === 'Escape') doClose(); }
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 style="font-family:var(--font-mono);font-weight:400;font-size:0.9rem">检测详情 <span style="color:var(--text3);font-weight:400">#${record.id}</span></h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-family:var(--font-mono);font-size:0.7rem;color:var(--text3)">
+        <span>时间: ${formatTime(record.created_at)}</span>
+        <span>|</span><span>模型: ${modelName}</span>
+        ${record.inference_time_ms != null ? '<span>|</span><span>推理: '+record.inference_time_ms+'ms</span>' : ''}
+        ${record.image_width ? '<span>|</span><span>尺寸: '+record.image_width+'&times;'+record.image_height+'</span>' : ''}
+        ${record.original_filename ? '<span>|</span><span>文件: '+record.original_filename+'</span>' : ''}
+        ${record.batch_id ? '<span>|</span><span>批次: '+record.batch_id+'</span>' : ''}
+      </div>
+      <div class="comparison">
+        <div class="comp-panel">
+          <div class="comp-label">原始图片</div>
+          <img src="/${record.original_image_path || ''}" alt="" />
+        </div>
+        <div class="comp-panel">
+          <div class="comp-label">检测标注</div>
+          ${record.visualized_image_path ? `<img src="/${record.visualized_image_path}" alt="" />` : '<div class="empty-state"><div class="icon">&#9638;</div>无标注图片</div>'}
+        </div>
+      </div>
+      ${record.summary ? `<p style="margin-top:12px;font-size:0.85rem;color:var(--text2)">${record.summary}</p>` : ''}
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-primary btn-sm modal-close-btn">关闭</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) doClose(); });
+  overlay.querySelector('.modal-close').addEventListener('click', doClose);
+  overlay.querySelector('.modal-close-btn').addEventListener('click', doClose);
+  document.addEventListener('keydown', onEsc);
+}
+
+// ============================================================
+// MODEL COMPARISON
+// ============================================================
+async function loadComparison() {
+  const r = await api('/api/detections/models/compare');
+  if (r.code !== 0 || !r.data) return;
+
+  const data = r.data;
+  const baseline = data.find(d => d.variant === 'baseline');
+
+  // Table
+  $('compare-tbody').innerHTML = data.map(d => {
+    const isBest = d.mAP50 === Math.max(...data.map(x => x.mAP50));
+    return `<tr>
+      <td>${d.name}</td>
+      <td>${d.params}</td>
+      <td>${d.gflops}</td>
+      <td><span class="${isBest?'best':''}">${d.mAP50.toFixed(3)}</span></td>
+      <td>${d.mAP50_95.toFixed(3)}</td>
+      <td>${d.classes ?? '-'}</td>
+      <td>${d.dataset ?? '-'}</td>
+    </tr>`;
+  }).join('');
+
+  // Efficiency table
+  if (baseline) {
+    $('efficiency-tbody').innerHTML = data.map(d => {
+      const paramRatio = d.params ? (parseFloat(d.params) / parseFloat(baseline.params) * 100).toFixed(1) : '-';
+      const flopsRatio = d.gflops ? (d.gflops / baseline.gflops * 100).toFixed(1) : '-';
+      const mapDiff = d.mAP50 ? (d.mAP50 - baseline.mAP50).toFixed(3) : '-';
+      const paramsNum = d.params ? parseFloat(d.params) : 0;
+      const efficiency = paramsNum > 0 && d.mAP50 ? (d.mAP50 / paramsNum).toFixed(3) : '-';
+      return `<tr>
+        <td>${d.name}</td>
+        <td>${paramRatio}%</td>
+        <td>${flopsRatio}%</td>
+        <td>${mapDiff.startsWith('-') ? mapDiff : '+' + mapDiff}</td>
+        <td>${efficiency}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Chart
+  const chart = $('compare-chart');
+  const maxVal = Math.max(...data.map(d => d.mAP50));
+  const barColors = ['#5b9cf5','#34d399','#fbbf24','#f87171','#a78bfa','#22d3ee'];
+  chart.innerHTML = data.map((d, i) => {
+    const barH = Math.round(d.mAP50 / maxVal * 150); // px, max bar = 150px
+    const shortName = d.name.length > 16 ? d.name.substring(0, 14) + '..' : d.name;
+    return `<div class="bar-col">
+      <div class="bar-val">${d.mAP50.toFixed(3)}</div>
+      <div class="bar" style="height:${barH}px;background:${barColors[i]}" title="${d.name}: mAP@50=${d.mAP50.toFixed(3)}"></div>
+      <div class="bar-label">${shortName}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+async function loadAdmin() {
+  if (!state.me || state.me.role !== 'admin') { hide('admin-tab-btn'); return; }
+  show('admin-tab-btn');
+
+  const users = await api('/api/users');
+  if (users.code === 0) {
+    $('users-list').innerHTML = users.data.map(u => `
+      <div class="admin-item">
+        <span>${u.username} <span class="meta">${u.role}</span></span>
+        <button class="btn btn-danger" data-uid="${u.id}">删除</button>
+      </div>`).join('');
+    $('users-list').querySelectorAll('button[data-uid]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('确认删除该用户？')) return;
+        const r = await api(`/api/users/${btn.dataset.uid}`, { method: 'DELETE' });
+        if (r.code === 0) { showToast('用户已删除'); loadAdmin(); }
+        else showToast(r.message || '删除失败', 'error');
+      });
+    });
+  }
+
+  const records = await api('/api/detections/records/admin');
+  if (records.code === 0) {
+    $('admin-records').innerHTML = records.data.slice(0, 20).map(r => {
+      const username = r.username || '-';
+      return `<div class="admin-item">
+        <span>#${r.id} ${r.summary||'检测记录'} <span class="meta">${r.model_variant||'-'}</span></span>
+        <span class="meta">${username} &middot; ${formatTime(r.created_at)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function initApp() {
+  hide('auth-screen'); hide('app-screen'); show('loading-screen');
+
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    hide('loading-screen'); show('auth-screen');
+    hide('register-card'); show('login-card');
+    return;
+  }
+
+  const me = await api('/api/auth/me');
+  if (me.code !== 0) {
+    localStorage.removeItem('access_token');
+    hide('loading-screen'); show('auth-screen');
+    return;
+  }
+
+  state.me = me.data;
+  hide('loading-screen'); show('app-screen');
+  $('me-name').textContent = state.me.username;
+  $('me-role').textContent = state.me.role === 'admin' ? 'ADMIN' : 'USER';
+  $('me-role').className = `role-badge ${state.me.role === 'admin' ? 'role-admin' : 'role-user'}`;
+
+  await loadModels();
+  switchTab('detect');
+  if (state.me.role === 'admin') show('admin-tab-btn');
+}
+
+// ============================================================
+// EVENT BINDINGS
+// ============================================================
+$('login-btn').addEventListener('click', doLogin);
+$('register-btn').addEventListener('click', doRegister);
+$('show-register').addEventListener('click', () => { hide('login-card'); show('register-card'); });
+$('show-login').addEventListener('click', () => { show('login-card'); hide('register-card'); });
+$('app-logout').addEventListener('click', logout);
+$('refresh-history').addEventListener('click', loadHistory);
+$('refresh-stats').addEventListener('click', () => { loadStats(); loadHistory(); });
+$('login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+$('register-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doRegister(); });
+
+setupUpload();
+initApp();
+</script>
+</body>
+</html>

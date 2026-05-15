@@ -1,0 +1,43 @@
+# 超轻量障碍物检测模型
+# 基于 Ghost Module + 缩减通道的改进 YOLOv8
+# 目标: 在保持可接受精度的前提下，最大化降低参数量，适配移动端部署
+
+nc: 80  # COCO 80类（障碍物训练时覆盖为12）
+
+scales:
+  # [depth, width, max_channels]
+  # lite: 进一步缩减宽度和深度
+  lite: [0.25, 0.20, 768]
+
+# Backbone: GhostConv + C3Ghost 轻量化骨干网络
+backbone:
+  - [-1, 1, Conv, [48, 3, 2]]       # 0-P1/2   (stem保留标准卷积确保特征质量)
+  - [-1, 1, GhostConv, [96, 3, 2]]   # 1-P2/4
+  - [-1, 2, C3Ghost, [96, True]]     # 2
+  - [-1, 1, GhostConv, [192, 3, 2]]  # 3-P3/8
+  - [-1, 4, C3Ghost, [192, True]]    # 4
+  - [-1, 1, GhostConv, [384, 3, 2]]  # 5-P4/16
+  - [-1, 4, C3Ghost, [384, True]]    # 6
+  - [-1, 1, GhostConv, [768, 3, 2]]  # 7-P5/32
+  - [-1, 2, C3Ghost, [768, True]]    # 8
+  - [-1, 1, SPPF, [768, 5]]          # 9
+
+# Head: 轻量化检测头
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 6], 1, Concat, [1]]
+  - [-1, 2, C3Ghost, [384]]          # 12
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 4], 1, Concat, [1]]
+  - [-1, 2, C3Ghost, [192]]          # 15 (P3/8)
+
+  - [-1, 1, GhostConv, [192, 3, 2]]
+  - [[-1, 12], 1, Concat, [1]]
+  - [-1, 2, C3Ghost, [384]]          # 18 (P4/16)
+
+  - [-1, 1, GhostConv, [384, 3, 2]]
+  - [[-1, 9], 1, Concat, [1]]
+  - [-1, 2, C3Ghost, [768]]          # 21 (P5/32)
+
+  - [[15, 18, 21], 1, Detect, [nc]]

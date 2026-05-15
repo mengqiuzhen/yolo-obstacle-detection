@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+package-lock.json
+
+# Models (too large, download separately)
+weights/
+*.pt
+*.pth
+
+# Generated / temp
+runs/
+.claude/
+template_unpacked/
+
+# Uploads & test images
+static/uploads/
+static/test/
+
+# IDE
+.idea/
+.vscode/

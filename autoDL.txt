@@ -1,0 +1,585 @@
+root@autodl-container-02c64f884c-52a33d68:~# python train_autodl.py --model ghost,ghost_lite
+PyTorch: 2.3.0+cu121, CUDA: True
+GPU: NVIDIA GeForce RTX 4090 D
+train2017.txt: 117266 images (绝对路径)
+val2017.txt: 4952 images (绝对路径)
+数据集配置已生成: /root/autodl-tmp/datasets/coco/coco_autodl.yaml
+COCO 数据集就绪
+
+============================================================
+Training: YOLOv8n-Ghost
+============================================================
+WARNING ⚠️ no model scale passed. Assuming scale='n'.
+Ultralytics 8.4.45 🚀 Python-3.12.3 torch-2.3.0+cu121 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+engine/trainer: agnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=32, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/root/autodl-tmp/datasets/coco/coco_autodl.yaml, degrees=0.0, deterministic=True, device=None, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, end2end=None, epochs=30, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolov8-ghost.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=ghost-10, nbs=64, nms=False, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=100, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/root/runs/detect/ghost-10, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=8, workspace=None
+WARNING ⚠️ no model scale passed. Assuming scale='n'.
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      2768  ultralytics.nn.modules.conv.GhostConv        [16, 32, 3, 2]                
+  2                  -1  1      2652  ultralytics.nn.modules.block.C3Ghost         [32, 32, 1, True]             
+  3                  -1  1     10144  ultralytics.nn.modules.conv.GhostConv        [32, 64, 3, 2]                
+  4                  -1  2     10864  ultralytics.nn.modules.block.C3Ghost         [64, 64, 2, True]             
+  5                  -1  1     38720  ultralytics.nn.modules.conv.GhostConv        [64, 128, 3, 2]               
+  6                  -1  2     40160  ultralytics.nn.modules.block.C3Ghost         [128, 128, 2, True]           
+  7                  -1  1    151168  ultralytics.nn.modules.conv.GhostConv        [128, 256, 3, 2]              
+  8                  -1  1    143072  ultralytics.nn.modules.block.C3Ghost         [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1     69488  ultralytics.nn.modules.block.C3Ghost         [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     17848  ultralytics.nn.modules.block.C3Ghost         [192, 64, 1]                  
+ 16                  -1  1     19360  ultralytics.nn.modules.conv.GhostConv        [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1     44912  ultralytics.nn.modules.block.C3Ghost         [192, 128, 1]                 
+ 19                  -1  1     75584  ultralytics.nn.modules.conv.GhostConv        [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    175840  ultralytics.nn.modules.block.C3Ghost         [384, 256, 1]                 
+ 22        [15, 18, 21]  1    897664  ultralytics.nn.modules.head.Detect           [80, 16, None, [64, 128, 256]]
+YOLOv8-ghost summary: 238 layers, 1,865,316 parameters, 1,865,300 gradients, 5.8 GFLOPs
+
+Freezing layer 'model.22.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2334.0±1954.5 MB/s, size: 164.7 KB)
+train: Scanning /root/autodl-tmp/datasets/coco/labels/train2017.cache... 117266 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 117266/117266 22.4Git/s 0.0s
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000099844.jpg: 2 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000201706.jpg: 1 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000214087.jpg: 1 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000522365.jpg: 1 duplicate labels removed
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 1145.8±98.3 MB/s, size: 125.3 KB)
+val: Scanning /root/autodl-tmp/datasets/coco/labels/val2017.cache... 4952 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4952/4952 384.6Mit/s 0.0s
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+optimizer: MuSGD(lr=0.01, momentum=0.9) with parameter groups 91 weight(decay=0.0), 98 weight(decay=0.0005), 97 bias(decay=0.0)
+Plotting labels to /root/runs/detect/ghost-10/labels.jpg... 
+Image sizes 640 train, 640 val
+Using 8 dataloader workers
+Logging results to /root/runs/detect/ghost-10
+Starting training for 30 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       1/30      6.35G      2.729      4.556      3.077        411        640: 100% ━━━━━━━━━━━╸ 3663/3665 1.6it/s 24:02<1.3s/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+       1/30      6.37G      2.729      4.556      3.077        257        640: 100% ━━━━━━━━━━━━ 3665/3665 2.5it/s 24:03
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 3.4it/s 22.8s
+                   all       4952      36781      0.345     0.0519     0.0307      0.015
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       2/30      6.93G      1.834      3.214      1.946        179        640: 100% ━━━━━━━━━━━━ 3665/3665 3.4it/s 17:48
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.6it/s 11.9s
+                   all       4952      36781      0.297      0.148      0.107     0.0606
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       3/30      6.93G      1.705      2.823      1.786        209        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:03
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.3it/s 14.7s
+                   all       4952      36781      0.301      0.196      0.156     0.0917
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       4/30      6.93G      1.628      2.605      1.692        209        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:22
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.7it/s 11.6s
+                   all       4952      36781      0.367      0.234      0.208      0.127
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       5/30      6.93G      1.564       2.43      1.623        180        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:25
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 3.9it/s 20.1s
+                   all       4952      36781       0.41      0.255      0.242      0.151
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       6/30      6.93G      1.532      2.327      1.583        182        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:04
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.8it/s 11.4s
+                   all       4952      36781      0.408      0.279      0.264      0.166
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       7/30      7.56G      1.507      2.256      1.558        234        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:26
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.4it/s 14.3s
+                   all       4952      36781      0.433      0.287      0.277      0.176
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       8/30      7.56G      1.489        2.2      1.536        263        640: 100% ━━━━━━━━━━━━ 3665/3665 4.6it/s 13:14
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 10.9s
+                   all       4952      36781      0.442      0.296      0.287      0.183
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       9/30      7.56G      1.475      2.162      1.523        308        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 12:53
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 10.9s
+                   all       4952      36781      0.461      0.297      0.293      0.188
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      10/30      7.56G      1.461      2.122      1.508        131        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:06
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.2it/s 10.8s
+                   all       4952      36781       0.47      0.298      0.299      0.192
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      11/30      7.56G      1.452      2.092      1.498        218        640: 100% ━━━━━━━━━━━━ 3665/3665 5.2it/s 11:41
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.2it/s 10.8s
+                   all       4952      36781      0.476      0.299      0.303      0.194
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      12/30      7.56G      1.443      2.068      1.488        249        640: 100% ━━━━━━━━━━━━ 3665/3665 5.4it/s 11:17
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.3it/s 10.8s
+                   all       4952      36781      0.476      0.304      0.307      0.198
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      13/30      7.56G      1.432      2.041      1.479        174        640: 100% ━━━━━━━━━━━━ 3665/3665 5.3it/s 11:37
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.1it/s 12.8s
+                   all       4952      36781      0.473      0.309       0.31      0.201
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      14/30      7.56G      1.424      2.016       1.47        283        640: 100% ━━━━━━━━━━━━ 3665/3665 4.5it/s 13:33
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.2it/s 10.8s
+                   all       4952      36781      0.481      0.309      0.313      0.203
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      15/30      7.56G      1.417          2      1.464        274        640: 100% ━━━━━━━━━━━━ 3665/3665 4.4it/s 13:53
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.8it/s 13.4s
+                   all       4952      36781      0.478      0.313      0.317      0.206
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      16/30      7.56G      1.411      1.978      1.456        302        640: 100% ━━━━━━━━━━━━ 3665/3665 4.8it/s 12:47
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 11.0s
+                   all       4952      36781      0.484      0.313       0.32      0.208
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      17/30      7.56G      1.401      1.958      1.448        226        640: 100% ━━━━━━━━━━━━ 3665/3665 4.8it/s 12:50
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.3it/s 10.7s
+                   all       4952      36781       0.48      0.317      0.323      0.211
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      18/30      7.56G      1.396      1.946      1.443        253        640: 100% ━━━━━━━━━━━━ 3665/3665 4.8it/s 12:36
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.5it/s 10.4s
+                   all       4952      36781      0.488      0.318      0.327      0.215
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      19/30      7.56G       1.39      1.926      1.436        194        640: 100% ━━━━━━━━━━━━ 3665/3665 5.1it/s 12:01
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.4it/s 10.5s
+                   all       4952      36781      0.488      0.322       0.33      0.216
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      20/30      7.56G      1.384      1.909       1.43        161        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:28
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.9it/s 11.3s
+                   all       4952      36781      0.493      0.323      0.333      0.219
+Closing dataloader mosaic
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      21/30      7.56G      1.395      1.834      1.443        101        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:22
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.5it/s 10.4s
+                   all       4952      36781        0.5      0.325      0.336      0.221
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      28/30      7.56G      1.329      1.658      1.388        126        640: 100% ━━━━━━━━━━━━ 3665/3665 5.2it/s 11:41
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.7it/s 10.1s
+                   all       4952      36781      0.493      0.346      0.359       0.24
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      29/30      7.56G       1.32      1.636      1.382        133        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:00
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.8it/s 10.0s
+                   all       4952      36781      0.499      0.348      0.362      0.242
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      30/30      7.56G      1.311      1.613      1.374        137        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:24
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.4it/s 10.5s
+                   all       4952      36781      0.503       0.35      0.366      0.245
+
+30 epochs completed in 6.762 hours.
+Optimizer stripped from /root/runs/detect/ghost-10/weights/last.pt, 4.0MB
+Optimizer stripped from /root/runs/detect/ghost-10/weights/best.pt, 4.0MB
+
+Validating /root/runs/detect/ghost-10/weights/best.pt...
+Ultralytics 8.4.45 🚀 Python-3.12.3 torch-2.3.0+cu121 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+YOLOv8-ghost summary (fused): 147 layers, 1,860,332 parameters, 0 gradients, 5.7 GFLOPs
+/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 3.5it/s 22.4s
+                   all       4952      36781      0.503       0.35      0.366      0.245
+                person       2693      11004      0.656      0.596      0.642       0.41
+               bicycle        149        316      0.449      0.301      0.298      0.162
+                   car        535       1932      0.517       0.43      0.427      0.255
+            motorcycle        159        371      0.534      0.448        0.5      0.282
+              airplane         97        143      0.643      0.608      0.642      0.474
+                   bus        189        285       0.72      0.579      0.623      0.514
+                 train        157        190      0.591      0.674      0.692      0.527
+                 truck        250        415      0.422      0.325      0.308      0.194
+                  boat        121        430      0.433      0.268      0.264      0.126
+         traffic light        191        637      0.498      0.231      0.266      0.127
+          fire hydrant         86        101      0.746       0.64      0.677      0.497
+             stop sign         69         75      0.623      0.529       0.59       0.52
+         parking meter         37         60      0.718      0.283      0.428      0.309
+                 bench        235        413      0.484      0.179      0.192      0.117
+                  bird        125        440      0.476      0.245      0.262      0.154
+                   cat        184        202      0.528      0.733       0.68      0.498
+                   dog        177        218      0.504      0.514      0.521      0.379
+                 horse        128        273      0.501      0.593      0.571      0.382
+                 sheep         65        361       0.49      0.467      0.476      0.297
+                   cow         87        380      0.515      0.487      0.494      0.325
+              elephant         89        255      0.547      0.706      0.695      0.503
+                  bear         49         71      0.483      0.634      0.607      0.502
+                 zebra         85        268      0.731       0.75       0.81      0.566
+               giraffe        101        232      0.709      0.741      0.783      0.576
+              backpack        228        371      0.401     0.0512     0.0793     0.0408
+              umbrella        174        413      0.494      0.395       0.36      0.209
+               handbag        292        540      0.352     0.0322     0.0642      0.026
+                   tie        145        254      0.515      0.252      0.287      0.165
+              suitcase        105        303      0.488      0.195      0.232      0.134
+               frisbee         84        115      0.725      0.504      0.582      0.415
+                  skis        120        241       0.36      0.245      0.198     0.0834
+             snowboard         49         69      0.503      0.116      0.152     0.0885
+           sports ball        169        263      0.681       0.35       0.38      0.266
+                  kite         91        336      0.476      0.452       0.44       0.27
+          baseball bat         97        146      0.463      0.199      0.198      0.093
+        baseball glove        100        148      0.485      0.345      0.364      0.191
+            skateboard        127        179      0.519      0.441      0.429      0.255
+             surfboard        149        269      0.474      0.339      0.326      0.173
+         tennis racket        167        225      0.474      0.404      0.415      0.224
+                bottle        379       1025      0.519      0.251      0.282      0.169
+            wine glass        110        343      0.451      0.242      0.259      0.152
+                   cup        390        899      0.439      0.348      0.322      0.218
+                  fork        155        215      0.375      0.107      0.111      0.053
+                 knife        181        326      0.317     0.0384     0.0538     0.0269
+                 spoon        153        253      0.208     0.0237     0.0492     0.0203
+                  bowl        314        626      0.511      0.356      0.381      0.269
+                banana        103        379      0.404       0.15      0.178     0.0971
+                 apple         76        239      0.269     0.0921     0.0851     0.0556
+              sandwich         98        177      0.386      0.356      0.307      0.207
+                orange         85        287      0.395       0.23      0.211      0.162
+              broccoli         71        316      0.468       0.27      0.287      0.148
+                carrot         81        371      0.419      0.137      0.152     0.0805
+               hot dog         51        127      0.715      0.158      0.251      0.158
+                 pizza        153        285      0.555      0.535      0.528      0.386
+                 donut         62        338      0.474       0.29      0.332      0.259
+                  cake        124        316      0.442      0.234      0.262      0.172
+                 chair        580       1791      0.496      0.179      0.227      0.131
+                 couch        195        261       0.49      0.445      0.435      0.288
+          potted plant        172        343      0.398      0.243      0.211      0.108
+                   bed        149        163      0.423      0.491      0.484      0.333
+          dining table        501        697       0.44      0.397      0.343      0.229
+                toilet        149        179      0.565      0.631      0.637      0.489
+                    tv        207        288      0.644      0.542      0.589      0.434
+                laptop        183        231      0.563      0.506      0.553       0.43
+                 mouse         88        106      0.607      0.519      0.548      0.405
+                remote        145        283      0.319     0.0929      0.115      0.066
+              keyboard        106        153      0.465      0.477      0.467      0.328
+            cell phone        214        262      0.496      0.229      0.231      0.158
+             microwave         54         55      0.446      0.455      0.508      0.382
+                  oven        115        143       0.45      0.336       0.34      0.205
+               toaster          8          9       0.26     0.0577      0.121     0.0796
+                  sink        187        225      0.461       0.36      0.352       0.22
+          refrigerator        101        126      0.568      0.452      0.478      0.335
+                  book        230       1161      0.347     0.0646      0.107     0.0461
+                 clock        204        267      0.616      0.566      0.578      0.372
+                  vase        137        277      0.557      0.264      0.297      0.186
+              scissors         28         36      0.283      0.111      0.131     0.0902
+            teddy bear         94        191      0.602      0.419      0.435      0.282
+            hair drier          9         11          1          0          0          0
+            toothbrush         34         57      0.488     0.0351     0.0761     0.0378
+Speed: 0.1ms preprocess, 0.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Saving /root/runs/detect/ghost-10/predictions.json...
+
+Evaluating faster-coco-eval mAP using /root/runs/detect/ghost-10/predictions.json and /root/autodl-tmp/datasets/coco/annotations/instances_val2017.json...
+WARNING ⚠️ faster-coco-eval unable to run: /root/autodl-tmp/datasets/coco/annotations/instances_val2017.json file not found
+Results saved to /root/runs/detect/ghost-10
+
+============================================================
+Training: YOLOv8n-Ghost-Lite
+============================================================
+WARNING ⚠️ no model scale passed. Assuming scale='lite'.
+Ultralytics 8.4.45 🚀 Python-3.12.3 torch-2.3.0+cu121 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+engine/trainer: agnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=32, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/root/autodl-tmp/datasets/coco/coco_autodl.yaml, degrees=0.0, deterministic=True, device=None, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, end2end=None, epochs=30, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolov8_ghost_lite.yaml, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=ghost_lite-8, nbs=64, nms=False, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=100, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/root/runs/detect/ghost_lite-8, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=8, workspace=None
+WARNING ⚠️ no model scale passed. Assuming scale='lite'.
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      2076  ultralytics.nn.modules.conv.GhostConv        [16, 24, 3, 2]                
+  2                  -1  1      1581  ultralytics.nn.modules.block.C3Ghost         [24, 24, 1, True]             
+  3                  -1  1      4900  ultralytics.nn.modules.conv.GhostConv        [24, 40, 3, 2]                
+  4                  -1  1      3995  ultralytics.nn.modules.block.C3Ghost         [40, 40, 1, True]             
+  5                  -1  1     15560  ultralytics.nn.modules.conv.GhostConv        [40, 80, 3, 2]                
+  6                  -1  1     14790  ultralytics.nn.modules.block.C3Ghost         [80, 80, 1, True]             
+  7                  -1  1     59920  ultralytics.nn.modules.conv.GhostConv        [80, 160, 3, 2]               
+  8                  -1  1     56780  ultralytics.nn.modules.block.C3Ghost         [160, 160, 1, True]           
+  9                  -1  1     64480  ultralytics.nn.modules.block.SPPF            [160, 160, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1     27590  ultralytics.nn.modules.block.C3Ghost         [240, 80, 1]                  
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1      7195  ultralytics.nn.modules.block.C3Ghost         [120, 40, 1]                  
+ 16                  -1  1      7780  ultralytics.nn.modules.conv.GhostConv        [40, 40, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1     17990  ultralytics.nn.modules.block.C3Ghost         [120, 80, 1]                  
+ 19                  -1  1     29960  ultralytics.nn.modules.conv.GhostConv        [80, 80, 3, 2]                
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1     69580  ultralytics.nn.modules.block.C3Ghost         [240, 160, 1]                 
+ 22        [15, 18, 21]  1    679936  ultralytics.nn.modules.head.Detect           [80, 16, None, [40, 80, 160]] 
+YOLOv8_ghost_lite summary: 214 layers, 1,064,577 parameters, 1,064,561 gradients, 4.0 GFLOPs
+
+Freezing layer 'model.22.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2828.8±686.4 MB/s, size: 166.0 KB)
+train: Scanning /root/autodl-tmp/datasets/coco/labels/train2017.cache... 117266 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 117266/117266 41.0Git/s 0.0s
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000099844.jpg: 2 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000201706.jpg: 1 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000214087.jpg: 1 duplicate labels removed
+train: /root/autodl-tmp/datasets/coco/images/train2017/000000522365.jpg: 1 duplicate labels removed
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 1392.2±595.1 MB/s, size: 110.5 KB)
+val: Scanning /root/autodl-tmp/datasets/coco/labels/val2017.cache... 4952 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4952/4952 451.5Mit/s 0.0s
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+optimizer: MuSGD(lr=0.01, momentum=0.9) with parameter groups 83 weight(decay=0.0), 90 weight(decay=0.0005), 89 bias(decay=0.0)
+Plotting labels to /root/runs/detect/ghost_lite-8/labels.jpg... 
+Image sizes 640 train, 640 val
+Using 8 dataloader workers
+Logging results to /root/runs/detect/ghost_lite-8
+Starting training for 30 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+      1/30      5.71G      2.734      4.589      3.094        257        640: 100% ━━━━━━━━━━━━ 3665/3665 3.0it/s 20:18
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.8it/s 13.6s
+                   all       4952      36781      0.328     0.0439      0.022    0.00998
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       2/30      6.26G      1.891      3.325      1.989        179        640: 100% ━━━━━━━━━━━━ 3665/3665 3.5it/s 17:17
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.5it/s 12.0s
+                   all       4952      36781      0.267      0.122     0.0846     0.0465
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       3/30      6.26G      1.772      2.964      1.829        209        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:05
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.7it/s 11.7s
+                   all       4952      36781      0.299      0.168      0.122     0.0687
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       4/30      6.26G      1.701      2.771      1.736        209        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 12:59
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.8it/s 11.4s
+                   all       4952      36781      0.326      0.196      0.164     0.0971
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       5/30      6.26G      1.645      2.619      1.678        180        640: 100% ━━━━━━━━━━━━ 3665/3665 4.6it/s 13:18
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 4.8it/s 16.4s
+                   all       4952      36781      0.358      0.216      0.191      0.114
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       6/30      6.26G      1.616       2.53      1.644        182        640: 100% ━━━━━━━━━━━━ 3665/3665 5.1it/s 11:59
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 4.7it/s 16.7s
+                   all       4952      36781      0.346      0.229      0.207      0.125
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       7/30      6.89G      1.595      2.471      1.622        234        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 12:52
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 4.9it/s 15.9s
+                   all       4952      36781      0.352      0.238      0.217      0.132
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       8/30      6.89G      1.581      2.422      1.602        263        640: 100% ━━━━━━━━━━━━ 3665/3665 5.3it/s 11:27
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 11.0s
+                   all       4952      36781      0.364      0.246      0.225      0.137
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       9/30      6.89G      1.568      2.389      1.589        308        640: 100% ━━━━━━━━━━━━ 3665/3665 5.8it/s 10:33
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 11.0s
+                   all       4952      36781       0.38      0.249      0.229       0.14
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      10/30      6.89G      1.555      2.356      1.578        131        640: 100% ━━━━━━━━━━━━ 3665/3665 5.8it/s 10:30
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 11.0s
+                   all       4952      36781      0.382      0.254      0.233      0.143
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      11/30      6.89G      1.547      2.329      1.566        218        640: 100% ━━━━━━━━━━━━ 3665/3665 5.8it/s 10:32
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.1it/s 10.9s
+                   all       4952      36781      0.384      0.256      0.237      0.146
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      15/30      6.89G      1.517      2.247      1.535        274        640: 100% ━━━━━━━━━━━━ 3665/3665 5.8it/s 10:31
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.2it/s 10.8s
+                   all       4952      36781      0.405      0.258      0.247      0.153
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      16/30      6.89G      1.513      2.229      1.529        302        640: 100% ━━━━━━━━━━━━ 3665/3665 5.6it/s 10:55
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.2it/s 10.8s
+                   all       4952      36781       0.41      0.257      0.248      0.154
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      17/30      6.89G      1.504       2.21      1.522        226        640: 100% ━━━━━━━━━━━━ 3665/3665 5.3it/s 11:28
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.4it/s 12.2s
+                   all       4952      36781      0.417      0.259      0.251      0.156
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      17/30      6.89G      1.504       2.21      1.522        226        640: 100% ━━━━━━━━━━━━ 3665/3665 5.3it/s 11:28
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.4it/s 12.2s
+                   all       4952      36781      0.417      0.259      0.251      0.156
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      18/30      6.89G        1.5      2.201      1.518        253        640: 100% ━━━━━━━━━━━━ 3665/3665 4.9it/s 12:25
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.0it/s 15.5s
+                   all       4952      36781      0.414      0.261      0.253      0.158
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      19/30      6.89G      1.494      2.181      1.512        194        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 12:53
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 6.0it/s 13.0s
+                   all       4952      36781       0.42      0.263      0.256       0.16
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      20/30      6.89G      1.489      2.166      1.505        161        640: 100% ━━━━━━━━━━━━ 3665/3665 4.8it/s 12:43
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.4it/s 10.6s
+                   all       4952      36781      0.422      0.265      0.258      0.161
+Closing dataloader mosaic
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      21/30      6.89G      1.515      2.102      1.534        101        640: 100% ━━━━━━━━━━━━ 3665/3665 5.8it/s 10:29
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.4it/s 10.5s
+                   all       4952      36781       0.43      0.265      0.262      0.164
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      22/30      6.89G      1.504      2.071      1.526        112        640: 100% ━━━━━━━━━━━━ 3665/3665 5.5it/s 11:11
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.7it/s 13.8s
+                   all       4952      36781      0.443      0.266      0.265      0.167
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      23/30      6.89G      1.496      2.046      1.518        113        640: 100% ━━━━━━━━━━━━ 3665/3665 5.3it/s 11:35
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.6it/s 10.3s
+                   all       4952      36781      0.452      0.268      0.269       0.17
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      24/30      6.89G      1.487      2.024      1.511        149        640: 100% ━━━━━━━━━━━━ 3665/3665 5.0it/s 12:13
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.6it/s 10.3s
+                   all       4952      36781      0.449      0.272      0.272      0.172
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      25/30      6.89G       1.48      2.003      1.504        126        640: 100% ━━━━━━━━━━━━ 3665/3665 5.0it/s 12:07
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.3it/s 14.8s
+                   all       4952      36781       0.45      0.277      0.276      0.175
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      26/30      6.89G      1.471      1.982      1.496        124        640: 100% ━━━━━━━━━━━━ 3665/3665 5.1it/s 12:04
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.7it/s 10.2s
+                   all       4952      36781      0.456      0.279      0.279      0.177
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      27/30      6.89G      1.462      1.959      1.488        130        640: 100% ━━━━━━━━━━━━ 3665/3665 5.0it/s 12:17
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.5it/s 14.2s
+                   all       4952      36781      0.454      0.283      0.282      0.179
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      28/30      6.89G      1.455      1.938      1.483        126        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 13:07
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.8it/s 10.0s
+                   all       4952      36781      0.458      0.284      0.285      0.182
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      29/30      6.89G      1.447      1.919      1.477        133        640: 100% ━━━━━━━━━━━━ 3665/3665 4.6it/s 13:16
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 5.3it/s 14.6s
+                   all       4952      36781      0.466      0.286      0.289      0.184
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      30/30      6.89G      1.439      1.896       1.47        137        640: 100% ━━━━━━━━━━━━ 3665/3665 4.7it/s 12:52
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 7.7it/s 10.2s
+                   all       4952      36781      0.468      0.289      0.292      0.187
+
+30 epochs completed in 6.257 hours.
+Optimizer stripped from /root/runs/detect/ghost_lite-8/weights/last.pt, 2.4MB
+Optimizer stripped from /root/runs/detect/ghost_lite-8/weights/best.pt, 2.4MB
+
+Validating /root/runs/detect/ghost_lite-8/weights/best.pt...
+Ultralytics 8.4.45 🚀 Python-3.12.3 torch-2.3.0+cu121 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+YOLOv8_ghost_lite summary (fused): 131 layers, 1,061,207 parameters, 0 gradients, 3.9 GFLOPs
+/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 78/78 3.7it/s 21.3s
+                   all       4952      36781      0.465      0.289      0.292      0.187
+                person       2693      11004      0.571      0.565      0.587      0.356
+               bicycle        149        316      0.316      0.253      0.202      0.104
+                   car        535       1932       0.44      0.372      0.358      0.201
+            motorcycle        159        371      0.527      0.396      0.415      0.218
+              airplane         97        143      0.508      0.538      0.555      0.395
+                   bus        189        285      0.633      0.533      0.563      0.451
+                 train        157        190      0.529      0.626      0.591      0.424
+                 truck        250        415      0.383       0.28      0.247      0.141
+                  boat        121        430      0.373      0.223      0.188     0.0867
+         traffic light        191        637      0.423      0.151      0.173     0.0817
+          fire hydrant         86        101      0.642      0.554       0.57      0.404
+             stop sign         69         75      0.593      0.524      0.558      0.478
+         parking meter         37         60      0.565      0.233      0.276      0.187
+                 bench        235        413      0.422      0.121      0.133     0.0733
+                  bird        125        440      0.384      0.175      0.165      0.101
+                   cat        184        202       0.41      0.572      0.533      0.353
+                   dog        177        218      0.436       0.45      0.409      0.274
+                 horse        128        273      0.387      0.527       0.48      0.303
+                 sheep         65        361      0.312      0.429       0.34      0.198
+                   cow         87        380      0.425      0.413      0.384      0.249
+              elephant         89        255      0.563      0.525      0.535      0.366
+                  bear         49         71      0.465       0.62      0.599      0.461
+                 zebra         85        268      0.581      0.746      0.756      0.507
+               giraffe        101        232      0.666       0.69      0.712      0.481
+              backpack        228        371      0.376      0.027     0.0486      0.024
+              umbrella        174        413      0.457      0.303      0.273      0.141
+               handbag        292        540      0.218      0.013     0.0368     0.0144
+                   tie        145        254      0.547      0.213      0.227      0.118
+              suitcase        105        303      0.397     0.0858      0.105     0.0575
+               frisbee         84        115      0.594      0.383      0.493      0.334
+                  skis        120        241      0.267      0.162      0.145     0.0586
+             snowboard         49         69      0.463      0.075      0.104     0.0496
+           sports ball        169        263      0.547      0.319      0.329      0.219
+                  kite         91        336      0.394      0.396      0.355      0.214
+          baseball bat         97        146      0.314       0.13      0.112     0.0512
+        baseball glove        100        148      0.343      0.284      0.288      0.146
+            skateboard        127        179      0.462      0.346      0.319      0.167
+             surfboard        149        269        0.4      0.219      0.186     0.0933
+         tennis racket        167        225      0.384      0.342       0.33      0.175
+                bottle        379       1025      0.447      0.207       0.22      0.122
+            wine glass        110        343      0.331      0.181      0.186     0.0989
+                   cup        390        899      0.376      0.287       0.26      0.164
+                  fork        155        215      0.278     0.0419     0.0511     0.0228
+                 knife        181        326       0.29     0.0153     0.0318     0.0129
+                 spoon        153        253      0.274    0.00791     0.0261     0.0113
+                  bowl        314        626      0.436      0.297      0.306      0.211
+                banana        103        379      0.289      0.113      0.108      0.052
+                 apple         76        239      0.214     0.0669     0.0589     0.0414
+              sandwich         98        177      0.355      0.299      0.238      0.144
+                orange         85        287      0.351      0.181      0.186      0.138
+              broccoli         71        316      0.434      0.203      0.236      0.126
+                carrot         81        371      0.403      0.108      0.121     0.0613
+               hot dog         51        127      0.756      0.126      0.189      0.113
+                 pizza        153        285      0.529      0.474      0.458      0.322
+                 donut         62        338      0.362      0.204      0.227      0.171
+                  cake        124        316      0.399       0.19      0.176      0.101
+                 chair        580       1791      0.369      0.131       0.16      0.087
+                 couch        195        261       0.44      0.385      0.343      0.219
+          potted plant        172        343      0.332       0.16      0.153     0.0729
+                   bed        149        163      0.435      0.442      0.404      0.266
+          dining table        501        697      0.393      0.372      0.294      0.188
+                toilet        149        179      0.459      0.581      0.551      0.413
+                    tv        207        288      0.612      0.439      0.479       0.34
+                laptop        183        231      0.663      0.398      0.441      0.327
+                 mouse         88        106      0.752      0.429      0.509      0.353
+                remote        145        283      0.389     0.0424     0.0576     0.0277
+              keyboard        106        153        0.4      0.405      0.379      0.249
+            cell phone        214        262      0.595      0.123      0.186       0.12
+             microwave         54         55      0.503      0.364      0.399      0.278
+                  oven        115        143      0.486      0.217      0.248       0.14
+               toaster          8          9          1          0       0.19     0.0709
+                  sink        187        225      0.409      0.323      0.271      0.164
+          refrigerator        101        126      0.494      0.341       0.35      0.241
+                  book        230       1161      0.342     0.0537     0.0762      0.029
+                 clock        204        267      0.479      0.502      0.498      0.313
+                  vase        137        277      0.412      0.162      0.181      0.114
+              scissors         28         36      0.562      0.107      0.105      0.067
+            teddy bear         94        191      0.429      0.335      0.317       0.19
+            hair drier          9         11          1          0          0          0
+            toothbrush         34         57          1          0     0.0151     0.0061
+Speed: 0.1ms preprocess, 0.2ms inference, 0.0ms loss, 0.6ms postprocess per image
+Saving /root/runs/detect/ghost_lite-8/predictions.json...
+
+Evaluating faster-coco-eval mAP using /root/runs/detect/ghost_lite-8/predictions.json and /root/autodl-tmp/datasets/coco/annotations/instances_val2017.json...
+WARNING ⚠️ faster-coco-eval unable to run: /root/autodl-tmp/datasets/coco/annotations/instances_val2017.json file not found
+Results saved to /root/runs/detect/ghost_lite-8
+
+============================================================
+训练结果:
+  YOLOv8n-Baseline: 训练失败
+  YOLOv8n-Ghost: 训练失败
+  YOLOv8n-Ghost-Lite: 训练失败
+
+权重保存在: /root/autodl-tmp/yolo_training
