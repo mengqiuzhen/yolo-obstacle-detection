@@ -87,7 +87,13 @@ pip install -r requirements.txt
 ### 2) 初始化服务
 
 1. 启动 MySQL，执行 `sql/init_mysql.sql`
-2. 下载 YOLO 权重到 `weights/yolov8n.pt`（或使用自己训练的权重）
+2. 下载 YOLO 权重（模型文件未包含在仓库中，需自行下载）：
+   ```bash
+   mkdir weights
+   # 官方 YOLOv8n 预训练权重（约 6.5MB）
+   wget https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt -O weights/yolov8n.pt
+   # 或使用自己训练的权重放入对应子目录
+   ```
 
 ### 3) 环境变量
 
